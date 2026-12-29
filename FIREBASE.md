@@ -13,3 +13,5 @@
    - projectId: `project_id`
 7. Envie ao GitHub e instale o novo APK em dois celulares.
 8. Crie uma conta em cada um e adicione a outra pelo e-mail.
+9. (Só na etapa das fotos, com o plano Blaze) No Storage,
+   publique as regras do arquivo `storage.rules`.
