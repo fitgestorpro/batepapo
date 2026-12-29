@@ -1,10 +1,14 @@
+import 'dart:async';
+
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 
 import '../app_config.dart';
+import '../telas/tela_chamada.dart';
 import '../telas/tela_perfil.dart';
 import '../tema.dart';
+import 'chamada.dart';
 import 'chat.dart';
 
 /// A caixa de entrada: uma linha por conversa, com última
@@ -19,10 +23,77 @@ class Contatos extends StatefulWidget {
 }
 
 class _ContatosState extends State<Contatos> {
+  /// A escuta de CHAMADAS recebidas (voz e vídeo).
+  StreamSubscription<QuerySnapshot<Map<String, dynamic>>>?
+      _assinaturaChamadas;
+
+  /// Já tem uma tela de chamada aberta? (pra não abrir
+  /// duas ao mesmo tempo)
+  bool _emChamada = false;
+
   @override
   void initState() {
     super.initState();
     _registrarUsoDoDia();
+    _escutarChamadas();
+  }
+
+  @override
+  void dispose() {
+    _assinaturaChamadas?.cancel();
+    super.dispose();
+  }
+
+  /// CHAMADAS: fica escutando a coleção de chamadas —
+  /// quando alguém liga PRA MIM (para == meu uid) e a
+  /// chamada está 'chamando', abre a tela de chamada
+  /// recebida, com Atender/Recusar.
+  void _escutarChamadas() {
+    try {
+      final uid = FirebaseAuth.instance.currentUser!.uid;
+      _assinaturaChamadas = FirebaseFirestore.instance
+          .collection('chamadas')
+          .where('para', isEqualTo: uid)
+          .where('estado', isEqualTo: 'chamando')
+          .snapshots()
+          .listen((snap) {
+        for (final mudanca in snap.docChanges) {
+          if (mudanca.type == DocumentChangeType.added) {
+            _mostrarChamadaRecebida(mudanca.doc);
+          }
+        }
+      });
+    } catch (_) {
+      // Sem login ou sem rede: a caixa de entrada segue
+      // normal, só sem receber chamadas por enquanto.
+    }
+  }
+
+  /// Abre a tela da chamada que está chegando (uma de
+  /// cada vez).
+  Future<void> _mostrarChamadaRecebida(
+      QueryDocumentSnapshot<Map<String, dynamic>> doc) async {
+    if (_emChamada || !mounted) return;
+    _emChamada = true;
+    final dados = doc.data();
+    final eu = FirebaseAuth.instance.currentUser!;
+    await Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) => TelaChamada(
+          nomeContato: '${dados['nomeDe'] ?? 'Contato'}',
+          tipo:
+              dados['tipo'] == 'video' ? TipoChamada.video : TipoChamada.voz,
+          servico: ServicoChamada(
+            meuUid: eu.uid,
+            meuNome: eu.displayName ?? 'Contato',
+          ),
+          chamadaId: doc.id,
+          dadosChamada: dados,
+        ),
+      ),
+    );
+    _emChamada = false;
   }
 
   /// SELO DE FIDELIDADE: conta 1 dia de uso por dia em que
@@ -73,6 +144,7 @@ class _ContatosState extends State<Contatos> {
       // próxima vez que o app abrir.
     }
   }
+
 
   Future<void> _adicionar(BuildContext context) async {
     final avisos = ScaffoldMessenger.of(context);
