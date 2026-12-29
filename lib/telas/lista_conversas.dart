@@ -9,11 +9,14 @@
 
 import 'package:flutter/material.dart';
 
+import 'dart:io';
+
 import '../app_config.dart';
 import '../modelos.dart';
 import '../repositorio.dart';
 import '../tema.dart';
 import 'tela_chat.dart';
+import 'tela_perfil.dart';
 
 class ListaConversas extends StatefulWidget {
   const ListaConversas({super.key});
@@ -56,6 +59,37 @@ class _ListaConversasState extends State<ListaConversas> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
+        // Meu avatar no canto: tocar abre o MEU PERFIL
+        // (editor de perfil, igual pra todos os usuários).
+        leading: ListenableBuilder(
+          listenable: repositorio,
+          builder: (context, _) {
+            final perfil = repositorio.perfil;
+            return IconButton(
+              tooltip: 'Meu perfil',
+              onPressed: () => Navigator.push(
+                context,
+                MaterialPageRoute(builder: (_) => const TelaPerfil()),
+              ),
+              icon: CircleAvatar(
+                radius: 16,
+                backgroundColor: Cores.indigo,
+                backgroundImage:
+                    perfil.foto != null ? FileImage(File(perfil.foto!)) : null,
+                child: perfil.foto == null
+                    ? Text(
+                        perfil.inicial,
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontSize: 14,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      )
+                    : null,
+              ),
+            );
+          },
+        ),
         title: _buscando
             ? TextField(
                 autofocus: true,
