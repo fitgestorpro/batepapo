@@ -37,6 +37,7 @@ void main() {
     await tester.tap(find.text('Maria Silva'));
     await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextField), 'teste 123');
+        await tester.pump();
     await tester.tap(find.byIcon(Icons.send));
     await tester.pumpAndSettle();
     await tester.pageBack();
