@@ -15,6 +15,13 @@ class Repositorio extends ChangeNotifier {
   /// A "gaveta" onde as conversas ficam salvas no aparelho.
   static const _chave = 'conversas_v1';
 
+  /// O perfil de quem usa o app NESTE aparelho (nome,
+  /// recado e foto), também salvo localmente.
+  PerfilUsuario _perfil = const PerfilUsuario();
+  static const _chavePerfil = 'perfil_v1';
+
+  PerfilUsuario get perfil => _perfil;
+
   List<Conversa> get conversas => List.unmodifiable(_conversas);
 
   /// Carrega as conversas salvas (chamado na abertura do
@@ -23,12 +30,23 @@ class Repositorio extends ChangeNotifier {
   Future<void> carregar() async {
     try {
       final prefs = await SharedPreferences.getInstance();
+      final perfilSalvo = prefs.getString(_chavePerfil);
+      if (perfilSalvo != null) {
+        _perfil = PerfilUsuario.deJson(
+            jsonDecode(perfilSalvo) as Map<String, dynamic>);
+      }
       final salvo = prefs.getString(_chave);
-      if (salvo == null) return;
+      if (salvo == null) {
+        notifyListeners();
+        return;
+      }
       final lista = (jsonDecode(salvo) as List<dynamic>)
           .map((c) => Conversa.deJson(c as Map<String, dynamic>))
           .toList();
-      if (lista.isEmpty) return;
+      if (lista.isEmpty) {
+        notifyListeners();
+        return;
+      }
       _conversas
         ..clear()
         ..addAll(lista);
@@ -36,6 +54,22 @@ class Repositorio extends ChangeNotifier {
     } catch (_) {
       // Sem salvamento legível: segue com os exemplos.
     }
+  }
+
+  /// Atualiza o perfil local (nome, recado e foto) e salva.
+  void atualizarPerfil({String? nome, String? recado, String? foto}) {
+    _perfil = PerfilUsuario(
+      nome: nome ?? _perfil.nome,
+      recado: recado ?? _perfil.recado,
+      foto: foto ?? _perfil.foto,
+    );
+    notifyListeners();
+    SharedPreferences.getInstance()
+        .then((prefs) => prefs.setString(
+              _chavePerfil,
+              jsonEncode(_perfil.paraJson()),
+            ))
+        .catchError((_) => false);
   }
 
   /// Salva o estado atual no aparelho. É "chama e esquece":
@@ -136,9 +170,13 @@ class Repositorio extends ChangeNotifier {
     _conversas
       ..clear()
       ..addAll(conversasExemplo);
+    _perfil = const PerfilUsuario();
     notifyListeners();
     SharedPreferences.getInstance()
-        .then((prefs) => prefs.remove(_chave))
+        .then((prefs) async {
+              await prefs.remove(_chave);
+              await prefs.remove(_chavePerfil);
+            })
         .catchError((_) => false);
   }
 }
