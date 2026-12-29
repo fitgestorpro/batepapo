@@ -4,6 +4,7 @@
 // garantir que o básico não quebrou.
 // ============================================================
 
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:batepapo/main.dart';
@@ -18,5 +19,19 @@ void main() {
 
     // E pelo menos uma conversa de exemplo tem que estar lá.
     expect(find.text('Maria Silva'), findsOneWidget);
+  });
+
+  testWidgets('A mensagem enviada continua ao reabrir', (tester) async {
+    await tester.pumpWidget(const BatePapoApp());
+    await tester.tap(find.text('Maria Silva'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField), 'teste 123');
+    await tester.tap(find.byIcon(Icons.send));
+    await tester.pumpAndSettle();
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Maria Silva'));
+    await tester.pumpAndSettle();
+    expect(find.text('teste 123'), findsOneWidget);
   });
 }
