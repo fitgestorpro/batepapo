@@ -137,6 +137,7 @@ class _ChatOnlineState extends State<ChatOnline> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
+        backgroundColor: Colors.white,
         appBar: AppBar(
           // Nome e, embaixo, o RECADO do perfil da outra
           // pessoa (vem da ficha dela no servidor).
@@ -196,16 +197,24 @@ class _ChatOnlineState extends State<ChatOnline> {
                             children: [
                               Container(
                                 margin: const EdgeInsets.only(top: 3),
-                                padding: const EdgeInsets.all(10),
+                                padding: const EdgeInsets.symmetric(
+                                    horizontal: 14, vertical: 10),
                                 constraints:
                                     const BoxConstraints(maxWidth: 280),
                                 decoration: BoxDecoration(
                                   color: d['de'] == _eu
                                       ? Cores.balaoMeu
-                                      : Colors.white,
-                                  borderRadius: BorderRadius.circular(12),
+                                      : Cores.balaoOutro,
+                                  borderRadius: BorderRadius.circular(20),
                                 ),
-                                child: Text('${d['texto']}'),
+                                child: Text(
+                                  '${d['texto']}',
+                                  style: TextStyle(
+                                    color: d['de'] == _eu
+                                        ? Colors.white
+                                        : Cores.textoBarra,
+                                  ),
+                                ),
                               ),
                               // Nas MINHAS mensagens, o status
                               // ESCRITO embaixo do balão, estilo
