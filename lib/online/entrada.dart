@@ -65,12 +65,19 @@ class _LoginState extends State<Login> {
       // Ficha do perfil do usuário (nome e recado são
       // editáveis depois, na tela Meu Perfil). Ao entrar de
       // novo, NÃO sobrescreve o que a pessoa já editou.
+      // No cadastro, a ficha nasce com a DATA DE CRIAÇÃO e
+      // o contador de dias de uso zerado: é deles que sai o
+      // SELO DE FIDELIDADE (6 meses de conta + 30 dias de
+      // uso viram a conta verificada, sozinho).
       await FirebaseFirestore.instance.doc('users/${user.uid}').set(
         _criando
             ? {
                 'nome': nome,
                 'email': email,
                 'recado': 'Olá! Estou usando o BatePapo.',
+                'criadoEm': FieldValue.serverTimestamp(),
+                'diasUso': 0,
+                'ultimoDiaUso': FieldValue.serverTimestamp(),
               }
             : {'email': email},
         SetOptions(merge: true),
