@@ -93,16 +93,23 @@ class _ListaConversasState extends State<ListaConversas> {
         title: _buscando
             ? TextField(
                 autofocus: true,
-                style: const TextStyle(color: Colors.white),
-                cursorColor: Colors.white,
+                style: const TextStyle(color: Cores.textoBarra),
+                cursorColor: Cores.indigo,
                 decoration: const InputDecoration(
                   hintText: 'Buscar contato',
-                  hintStyle: TextStyle(color: Colors.white70),
+                  hintStyle: TextStyle(color: Colors.grey),
                   border: InputBorder.none,
                 ),
                 onChanged: (t) => setState(() => _busca = t),
               )
-            : const Text(AppConfig.nomeApp),
+            : const Text(
+                AppConfig.nomeApp,
+                style: TextStyle(
+                  color: Cores.indigo,
+                  fontWeight: FontWeight.bold,
+                  fontSize: 18,
+                ),
+              ),
         actions: [
           IconButton(
             tooltip: _buscando ? 'Fechar busca' : 'Buscar',
@@ -123,28 +130,48 @@ class _ListaConversasState extends State<ListaConversas> {
             return const Center(child: Text('Nenhum contato encontrado'));
           }
           return ListView.builder(
-            itemCount: lista.length,
-            itemBuilder: (context, i) => _linhaConversa(context, lista[i]),
+            itemCount: lista.length + 1,
+            itemBuilder: (context, i) {
+              if (i == 0) {
+                // Título grande, estilo iPhone.
+                return const Padding(
+                  padding: EdgeInsets.fromLTRB(16, 10, 16, 6),
+                  child: Text(
+                    'Conversas',
+                    style: TextStyle(
+                      fontSize: 30,
+                      fontWeight: FontWeight.bold,
+                      color: Cores.textoBarra,
+                    ),
+                  ),
+                );
+              }
+              return _linhaConversa(context, lista[i - 1]);
+            },
           );
         },
       ),
     );
   }
 
-  /// Monta UMA linha da lista (uma conversa).
+  /// Monta UMA linha da lista (uma conversa), com a
+  /// linhinha divisória recuada, estilo iPhone.
   Widget _linhaConversa(BuildContext context, Conversa conversa) {
-    return ListTile(
-      // Bolinha do avatar com as iniciais do contato.
-      leading: CircleAvatar(
-        backgroundColor: Cores.coral,
-        child: Text(
-          conversa.iniciais,
-          style: const TextStyle(
-            color: Colors.white,
-            fontWeight: FontWeight.bold,
+    return Column(
+      children: [
+        ListTile(
+          // Bolinha do avatar com as iniciais do contato.
+          leading: CircleAvatar(
+            radius: 26,
+            backgroundColor: Cores.coral,
+            child: Text(
+              conversa.iniciais,
+              style: const TextStyle(
+                color: Colors.white,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
           ),
-        ),
-      ),
 
       // Nome do contato (uma linha só, com "..." se for
       // longo) e o selinho azul, se for conta verificada.
@@ -155,7 +182,10 @@ class _ListaConversasState extends State<ListaConversas> {
               conversa.nomeContato,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: const TextStyle(fontWeight: FontWeight.w600),
+              style: const TextStyle(
+                fontWeight: FontWeight.w600,
+                fontSize: 17,
+              ),
             ),
           ),
           if (conversa.verificado) ...[
@@ -174,6 +204,7 @@ class _ListaConversasState extends State<ListaConversas> {
               conversa.ultimaMensagem,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
+              style: const TextStyle(color: Color(0xFF787880)),
             ),
           ),
           if (conversa.etiqueta != null) ...[
@@ -183,51 +214,68 @@ class _ListaConversasState extends State<ListaConversas> {
         ],
       ),
 
-      // Do lado direito: o horário e, se tiver,
-      // a bolinha coral com o número de não lidas.
-      trailing: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        crossAxisAlignment: CrossAxisAlignment.end,
+      // Do lado direito: o horário, a bolinha coral de
+      // não lidas (se tiver) e a setinha, estilo iPhone.
+      trailing: Row(
+        mainAxisSize: MainAxisSize.min,
         children: [
-          Text(
-            conversa.horaUltima,
-            style: TextStyle(
-              fontSize: 12,
-              color: conversa.naoLidas > 0
-                  ? Cores.coral
-                  : Colors.grey,
-              fontWeight: conversa.naoLidas > 0
-                  ? FontWeight.bold
-                  : FontWeight.normal,
-            ),
-          ),
-          const SizedBox(height: 4),
-          if (conversa.naoLidas > 0)
-            CircleAvatar(
-              radius: 10,
-              backgroundColor: Cores.coral,
-              child: Text(
-                '${conversa.naoLidas}',
-                style: const TextStyle(
-                  fontSize: 11,
-                  color: Colors.white,
-                  fontWeight: FontWeight.bold,
+          Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: [
+              Text(
+                conversa.horaUltima,
+                style: TextStyle(
+                  fontSize: 12,
+                  color: conversa.naoLidas > 0
+                      ? Cores.coral
+                      : Colors.grey,
+                  fontWeight: conversa.naoLidas > 0
+                      ? FontWeight.bold
+                      : FontWeight.normal,
                 ),
               ),
-            ),
+              const SizedBox(height: 4),
+              if (conversa.naoLidas > 0)
+                CircleAvatar(
+                  radius: 10,
+                  backgroundColor: Cores.coral,
+                  child: Text(
+                    '${conversa.naoLidas}',
+                    style: const TextStyle(
+                      fontSize: 11,
+                      color: Colors.white,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                ),
+            ],
+          ),
+          const Icon(
+            Icons.chevron_right,
+            size: 18,
+            color: Color(0xFFC7C7CC),
+          ),
         ],
       ),
 
-      // Ao tocar na conversa: abre a tela do chat.
-      onTap: () {
-        repositorio.marcarComoLida(conversa.nomeContato);
-        Navigator.push(
-          context,
-          MaterialPageRoute(
-            builder: (_) => TelaChat(nomeContato: conversa.nomeContato),
-          ),
-        );
-      },
+          // Ao tocar na conversa: abre a tela do chat.
+          onTap: () {
+            repositorio.marcarComoLida(conversa.nomeContato);
+            Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (_) => TelaChat(nomeContato: conversa.nomeContato),
+              ),
+            );
+          },
+        ),
+        const Divider(
+          height: 1,
+          indent: 88,
+          color: Color(0xFFDEDEE4),
+        ),
+      ],
     );
   }
 }
