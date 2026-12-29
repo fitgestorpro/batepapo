@@ -134,3 +134,43 @@ class Conversa {
     return letra(partes.first) + letra(partes.last);
   }
 }
+
+/// O perfil de quem está usando o app (a pessoa dona do
+/// celular): nome, recado e foto. Salvo no próprio aparelho.
+class PerfilUsuario {
+  /// Nome da pessoa (vazio = ainda não preencheu).
+  final String nome;
+
+  /// Recado curto (o "status" que aparece embaixo do nome).
+  final String recado;
+
+  /// Caminho da foto no aparelho (null = sem foto).
+  final String? foto;
+
+  const PerfilUsuario({
+    this.nome = '',
+    this.recado = 'Olá! Estou usando o BatePapo.',
+    this.foto,
+  });
+
+  /// Primeira letra do nome, pro avatar (ou "?" sem nome).
+  String get inicial {
+    final t = nome.trim();
+    if (t.isEmpty) return '?';
+    return String.fromCharCode(t.runes.first).toUpperCase();
+  }
+
+  /// Vira um mapa simples, pra salvar no aparelho (JSON).
+  Map<String, dynamic> paraJson() => {
+        'nome': nome,
+        'recado': recado,
+        'foto': foto,
+      };
+
+  /// Recria o perfil a partir do mapa salvo.
+  factory PerfilUsuario.deJson(Map<String, dynamic> json) => PerfilUsuario(
+        nome: json['nome'] as String? ?? '',
+        recado: json['recado'] as String? ?? '',
+        foto: json['foto'] as String?,
+      );
+}
