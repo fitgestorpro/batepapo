@@ -205,3 +205,21 @@ Pra manter o projeto saudável (e a expectativa no lugar certo), isto aqui **nã
 - **Leis:** app de mensagens entra no alcance do **ECA Digital** (verificação de idade, supervisão parental, canal de denúncia) e da **LGPD** (dados pessoais). Antes de lançar de verdade, **consultar um advogado**.
 - **Nome:** "BatePapo" é provisório. Já existe o **Bate-papo da UOL** — antes de lançar, pesquisar o nome no **INPI** e, se precisar, trocar (o nome fica num arquivo só do código, a troca é simples).
 - **Assinatura do app:** a chave de assinatura fixa (a "identidade" do app na loja) entra como segredo do repositório na etapa da loja — sem ela, não dá pra atualizar o app depois.
+
+## MELHORIAS PRÉ-ONLINE (29/12/2026)
+
+Antes de ligar o servidor, o modo demonstração ganhou:
+
+- **Persistência local:** as conversas são salvas no próprio celular
+  (shared_preferences, em JSON) — fechar e abrir o app não apaga mais
+  nada. Quando o servidor ligar, a fonte da verdade passa a ser ele.
+- **Foto no chat (demonstração):** anexar foto da galeria; o arquivo é
+  copiado pra pasta do app e aparece no balão. Foto entre celulares
+  continua na etapa do Storage (plano Blaze).
+- **Ícone próprio:** balão coral sobre fundo índigo, desenhado pelo
+  script `gerar_icone.py` e aplicado na compilação
+  (flutter_launcher_icons) — nada do ícone padrão do Flutter.
+- **Etiquetas de pedido:** cada conversa pode ser marcada como
+  Novo, Em preparo ou Entregue (selo colorido na lista e no chat) —
+  a primeira ferramenta de negócio da estratégia, já testável.
+- **Hora dentro do balão** de cada mensagem.
