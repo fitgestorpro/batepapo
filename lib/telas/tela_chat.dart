@@ -2,7 +2,7 @@
 // TELA: CHAT (a conversa aberta com uma pessoa)
 // ------------------------------------------------------------
 // Mostra os balões de mensagem e o campo de digitar.
-// Balão à DIREITA (verde claro) = mensagem minha.
+// Balão à DIREITA (lilás) = mensagem minha.
 // Balão à ESQUERDA (branco) = mensagem da outra pessoa.
 // Por enquanto, enviar mensagem só coloca ela na tela
 // (ainda não vai pra nenhum servidor — isso é a Fase 1).
@@ -11,52 +11,41 @@
 import 'package:flutter/material.dart';
 
 import '../modelos.dart';
+import '../repositorio.dart';
+import '../tema.dart';
 
 class TelaChat extends StatefulWidget {
-  /// A conversa que foi tocada na lista.
-  final Conversa conversa;
+  final String nomeContato;
 
-  const TelaChat({super.key, required this.conversa});
+  const TelaChat({super.key, required this.nomeContato});
 
   @override
   State<TelaChat> createState() => _TelaChatState();
 }
 
 class _TelaChatState extends State<TelaChat> {
-  // Cópia das mensagens que a gente pode ir aumentando
-  // conforme o usuário envia mensagens novas.
-  late final List<Mensagem> _mensagens =
-      List<Mensagem>.from(widget.conversa.mensagens);
-
-  // Controla o texto do campo de digitar.
   final TextEditingController _campoTexto = TextEditingController();
+  final ScrollController _rolagem = ScrollController();
 
   @override
   void dispose() {
     _campoTexto.dispose();
+    _rolagem.dispose();
     super.dispose();
   }
 
-  /// Envia a mensagem digitada: ela entra na lista
-  /// e aparece na tela como um balão à direita.
   void _enviar() {
     final texto = _campoTexto.text.trim();
-    if (texto.isEmpty) return; // Nada digitado? Não envia.
-
-    setState(() {
-      _mensagens.add(
-        Mensagem(texto: texto, minha: true, hora: 'agora'),
-      );
-    });
+    if (texto.isEmpty) return;
+    repositorio.enviar(widget.nomeContato, texto);
     _campoTexto.clear();
+    // A lista é invertida: a posição 0 é a mensagem mais nova.
+    if (_rolagem.hasClients) _rolagem.jumpTo(0);
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      // Fundo clarinho, estilo papel de parede de chat.
-      backgroundColor: const Color(0xFFECE5DD),
-
       // Barra superior com o nome do contato.
       appBar: AppBar(
         titleSpacing: 0,
@@ -64,9 +53,9 @@ class _TelaChatState extends State<TelaChat> {
           children: [
             CircleAvatar(
               radius: 18,
-              backgroundColor: const Color(0xFF25D366),
+              backgroundColor: Cores.coral,
               child: Text(
-                widget.conversa.iniciais,
+                repositorio.porNome(widget.nomeContato).iniciais,
                 style: const TextStyle(
                   color: Colors.white,
                   fontSize: 13,
@@ -75,24 +64,34 @@ class _TelaChatState extends State<TelaChat> {
               ),
             ),
             const SizedBox(width: 10),
-            Text(widget.conversa.nomeContato),
+            Expanded(
+              child: Text(
+                widget.nomeContato,
+                overflow: TextOverflow.ellipsis,
+              ),
+            ),
           ],
         ),
       ),
-
       body: Column(
         children: [
-          // Área das mensagens (ocupa a tela toda menos o campo).
           Expanded(
-            child: ListView.builder(
-              padding: const EdgeInsets.all(12),
-              itemCount: _mensagens.length,
-              itemBuilder: (context, indice) {
-                return _balao(_mensagens[indice]);
+            child: ListenableBuilder(
+              listenable: repositorio,
+              builder: (context, _) {
+                final mensagens =
+                    repositorio.porNome(widget.nomeContato).mensagens;
+                return ListView.builder(
+                  controller: _rolagem,
+                  reverse: true,
+                  padding: const EdgeInsets.all(12),
+                  itemCount: mensagens.length,
+                  itemBuilder: (context, i) =>
+                      _balao(mensagens[mensagens.length - 1 - i]),
+                );
               },
             ),
           ),
-
           // Campo de digitar + botão de enviar.
           _campoDigitar(),
         ],
@@ -113,8 +112,8 @@ class _TelaChatState extends State<TelaChat> {
           maxWidth: MediaQuery.of(context).size.width * 0.75,
         ),
         decoration: BoxDecoration(
-          // Verde claro pra minhas, branco pras do outro.
-          color: minha ? const Color(0xFFDCF8C6) : Colors.white,
+          // Lilás pras minhas, branco pras do outro.
+          color: minha ? Cores.balaoMeu : Colors.white,
           borderRadius: BorderRadius.circular(12),
         ),
         child: Column(
@@ -164,8 +163,9 @@ class _TelaChatState extends State<TelaChat> {
             ),
             const SizedBox(width: 6),
             CircleAvatar(
-              backgroundColor: const Color(0xFF075E54),
+              backgroundColor: Cores.indigo,
               child: IconButton(
+                tooltip: 'Enviar',
                 icon: const Icon(Icons.send, color: Colors.white, size: 20),
                 onPressed: _enviar,
               ),
