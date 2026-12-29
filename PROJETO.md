@@ -268,3 +268,6 @@ nosso, trazendo as ideias boas:
 
 ## STATUS ESCRITO ESTILO IPHONE (29/12/2026)
 - Decisão do dono (29/12/2026, depois de ver um catálogo de símbolos): NADA de tiques ✓✓ — são a marca do WhatsApp. O status da mensagem vira ESCRITO, igual ao iMessage do iPhone: enviada não mostra nada; entregue mostra "Entregue"; lida mostra "Lida" — em letrinha cinza embaixo do balão, no chat demo e no online (widget StatusMensagem no tema.dart).
+
+## DESIGN ESTILO IPHONE (29/12/2026)
+- Aprovado pelo dono a partir de amostra desenhada: visual renovado estilo iPhone MANTENDO as cores da marca. Fundo cinza clarinho (#F2F2F7), barras brancas (#FAFAFC) com texto escuro, título grande "Conversas" na lista, linhas com setinha e divisória recuada, chat com fundo branco e foto+nome no centro da barra, balões bem redondos (raio 20): o MEU índigo com texto branco, o do outro cinza claro (#E9E9EB). Vale pro demo e pro online (tema global no tema.dart).
