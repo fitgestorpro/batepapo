@@ -11,8 +11,68 @@ import 'chat.dart';
 /// mensagem, horário e contador de não lidas — alimentada
 /// pelos resumos em users/{uid}/conversas (modelo
 /// aproveitado da Fundação V1).
-class Contatos extends StatelessWidget {
+class Contatos extends StatefulWidget {
   const Contatos({super.key});
+
+  @override
+  State<Contatos> createState() => _ContatosState();
+}
+
+class _ContatosState extends State<Contatos> {
+  @override
+  void initState() {
+    super.initState();
+    _registrarUsoDoDia();
+  }
+
+  /// SELO DE FIDELIDADE: conta 1 dia de uso por dia em que
+  /// a pessoa abre o app. Com 6 meses de conta (180 dias)
+  /// E 30 dias de uso, o selo de conta verificada acende
+  /// SOZINHO — recompensa pra quem usa o app de verdade
+  /// (regra definida pelo dono em 29/12/2026). As regras
+  /// do servidor conferem as condições; aqui o app só
+  /// registra o dia e pede o selo quando chega a hora.
+  Future<void> _registrarUsoDoDia() async {
+    try {
+      final uid = FirebaseAuth.instance.currentUser!.uid;
+      final ref = FirebaseFirestore.instance.doc('users/$uid');
+      final snap = await ref.get();
+      final dados = snap.data();
+      if (dados == null) return;
+      final ultimo = (dados['ultimoDiaUso'] as Timestamp?)?.toDate();
+      final agora = DateTime.now();
+      var dias = (dados['diasUso'] as num?)?.toInt() ?? 0;
+      final outroDia = ultimo == null ||
+          ultimo.year != agora.year ||
+          ultimo.month != agora.month ||
+          ultimo.day != agora.day;
+      if (outroDia) {
+        dias += 1;
+        await ref.update({
+          'diasUso': dias,
+          'ultimoDiaUso': FieldValue.serverTimestamp(),
+        });
+      }
+      final criado = (dados['criadoEm'] as Timestamp?)?.toDate();
+      final jaTem = dados['verificado'] == true;
+      if (!jaTem &&
+          criado != null &&
+          dias >= 30 &&
+          agora.difference(criado).inDays >= 180) {
+        await ref.update({'verificado': true});
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+            content: Text(
+                'Parabéns! Você ganhou o selo de conta verificada 🎉'),
+            duration: Duration(seconds: 5),
+          ));
+        }
+      }
+    } catch (_) {
+      // Sem rede ou regra em transição: tenta de novo na
+      // próxima vez que o app abrir.
+    }
+  }
 
   Future<void> _adicionar(BuildContext context) async {
     final avisos = ScaffoldMessenger.of(context);
