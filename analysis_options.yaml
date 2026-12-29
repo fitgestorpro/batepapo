@@ -1,0 +1,2 @@
+# Regras de qualidade do código (o "revisor automático" do Dart).
+include: package:flutter_lints/flutter.yaml

@@ -1,0 +1,26 @@
+# ============================================================
+# pubspec.yaml — a "ficha de identidade" do projeto Flutter.
+# É aqui que ficam o nome do pacote, a versão e as bibliotecas
+# que o app usa. O Flutter lê este arquivo em toda compilação.
+# ============================================================
+
+name: batepapo
+description: BatePapo — app de mensagens em construção (projeto de aprendizado do Northland).
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: '>=3.0.0 <4.0.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+  cupertino_icons: ^1.0.6
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^3.0.0
+
+flutter:
+  uses-material-design: true
