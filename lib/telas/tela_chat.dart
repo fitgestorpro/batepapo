@@ -22,6 +22,7 @@ import 'package:video_player/video_player.dart';
 import '../modelos.dart';
 import '../repositorio.dart';
 import '../tema.dart';
+import 'tela_chamada.dart';
 
 class TelaChat extends StatefulWidget {
   final String nomeContato;
@@ -162,6 +163,19 @@ class _TelaChatState extends State<TelaChat> {
     }
   }
 
+  /// Abre a tela de CHAMADA (voz ou vídeo). No modo
+  /// demonstração a chamada é simulada, mas a prévia da
+  /// câmera é de verdade.
+  void _abrirChamada(TipoChamada tipo) {
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) =>
+            TelaChamada(nomeContato: widget.nomeContato, tipo: tipo),
+      ),
+    );
+  }
+
   /// Abre a cartelinha pra escolher a etiqueta do pedido.
   void _escolherEtiqueta() {
     final atual = repositorio.porNome(widget.nomeContato).etiqueta;
@@ -197,6 +211,7 @@ class _TelaChatState extends State<TelaChat> {
     );
   }
 
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -227,34 +242,45 @@ class _TelaChatState extends State<TelaChat> {
                   ),
                 ),
                 const SizedBox(height: 1),
-                      Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Flexible(
-                            child: Text(
-                              widget.nomeContato,
-                              overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(
-                                fontSize: 14,
-                                fontWeight: FontWeight.w600,
-                            ),
-                          ),
-                          if (conversa.verificado) ...[
-                            const SizedBox(width: 4),
-                            const SeloVerificado(tamanho: 13),
-                          ],
-                        ],
-                      ),
-                      if (conversa.etiqueta != null)
-                        Padding(
-                          padding: const EdgeInsets.only(top: 1),
-                          child: SeloEtiqueta(etiqueta: conversa.etiqueta!),
+                Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Flexible(
+                      child: Text(
+                        widget.nomeContato,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          fontSize: 14,
+                          fontWeight: FontWeight.w600,
                         ),
+                      ),
+                    ),
+                    if (conversa.verificado) ...[
+                      const SizedBox(width: 4),
+                      const SeloVerificado(tamanho: 13),
                     ],
+                  ],
+                ),
+                if (conversa.etiqueta != null)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 1),
+                    child: SeloEtiqueta(etiqueta: conversa.etiqueta!),
+                  ),
+              ],
             );
           },
         ),
         actions: [
+          IconButton(
+            tooltip: 'Ligar',
+            icon: const Icon(Icons.call),
+            onPressed: () => _abrirChamada(TipoChamada.voz),
+          ),
+          IconButton(
+            tooltip: 'Chamada de vídeo',
+            icon: const Icon(Icons.videocam),
+            onPressed: () => _abrirChamada(TipoChamada.video),
+          ),
           IconButton(
             tooltip: 'Etiqueta do pedido',
             icon: const Icon(Icons.label_outline),
@@ -318,7 +344,9 @@ class _TelaChatState extends State<TelaChat> {
               maxWidth: MediaQuery.of(context).size.width * 0.75,
             ),
             decoration: BoxDecoration(
-              // Lilás pras minhas, branco pras do outro.
+              // Estilo iPhone: o MEU balão é índigo com texto
+              // branco; o do outro, cinza claro com texto
+              // escuro. Bem redondos (raio 20).
               color: minha ? Cores.balaoMeu : Cores.balaoOutro,
               borderRadius: BorderRadius.circular(20),
             ),
@@ -355,7 +383,10 @@ class _TelaChatState extends State<TelaChat> {
             if (mensagem.texto.isNotEmpty)
               Text(
                 mensagem.texto,
-                style: TextStyle(fontSize: 16, color: minha ? Colors.white : Cores.textoBarra),
+                style: TextStyle(
+                  fontSize: 16,
+                  color: minha ? Colors.white : Cores.textoBarra,
+                ),
               ),
             const SizedBox(height: 2),
             // Só a horinha dentro do balão. O status
@@ -363,7 +394,10 @@ class _TelaChatState extends State<TelaChat> {
             // balão, estilo iPhone.
             Text(
               mensagem.hora,
-              style: TextStyle(fontSize: 11, color: minha ? Colors.white70 : Colors.grey.shade600),
+              style: TextStyle(
+                fontSize: 11,
+                color: minha ? Colors.white70 : Colors.grey.shade600,
+              ),
             ),
               ],
             ),
@@ -603,10 +637,18 @@ class _BalaoAudioState extends State<BalaoAudio> {
         children: [
           IconButton(
             tooltip: _tocando ? 'Pausar' : 'Ouvir',
-            icon: Icon(_tocando ? Icons.pause : Icons.play_arrow, color: Colors.white),
+            icon: Icon(
+              _tocando ? Icons.pause : Icons.play_arrow,
+              color: Colors.white,
+            ),
             onPressed: _alternar,
           ),
-          const Expanded(child: Text('Mensagem de voz', style: TextStyle(color: Colors.white))),
+          const Expanded(
+            child: Text(
+              'Mensagem de voz',
+              style: TextStyle(color: Colors.white),
+            ),
+          ),
           const Icon(Icons.mic, size: 18, color: Colors.white70),
         ],
       ),
