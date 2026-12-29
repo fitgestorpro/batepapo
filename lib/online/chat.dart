@@ -188,30 +188,37 @@ class _ChatOnlineState extends State<ChatOnline> {
                           alignment: d['de'] == _eu
                               ? Alignment.centerRight
                               : Alignment.centerLeft,
-                          child: Container(
-                            margin: const EdgeInsets.symmetric(vertical: 3),
-                            padding: const EdgeInsets.all(10),
-                            constraints: const BoxConstraints(maxWidth: 280),
-                            decoration: BoxDecoration(
-                              color: d['de'] == _eu
-                                  ? Cores.balaoMeu
-                                  : Colors.white,
-                              borderRadius: BorderRadius.circular(12),
-                            ),
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.end,
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                Text('${d['texto']}'),
-                                // Nas MINHAS mensagens, os
-                                // tiques (a outra pessoa viu =
-                                // azul).
-                                if (d['de'] == _eu)
-                                  ChecagemMensagem(
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            crossAxisAlignment: d['de'] == _eu
+                                ? CrossAxisAlignment.end
+                                : CrossAxisAlignment.start,
+                            children: [
+                              Container(
+                                margin: const EdgeInsets.only(top: 3),
+                                padding: const EdgeInsets.all(10),
+                                constraints:
+                                    const BoxConstraints(maxWidth: 280),
+                                decoration: BoxDecoration(
+                                  color: d['de'] == _eu
+                                      ? Cores.balaoMeu
+                                      : Colors.white,
+                                  borderRadius: BorderRadius.circular(12),
+                                ),
+                                child: Text('${d['texto']}'),
+                              ),
+                              // Nas MINHAS mensagens, o status
+                              // ESCRITO embaixo do balão, estilo
+                              // iPhone (Entregue / Lida).
+                              if (d['de'] == _eu)
+                                Padding(
+                                  padding: const EdgeInsets.only(
+                                      right: 4, bottom: 3),
+                                  child: StatusMensagem(
                                     status: '${d['status'] ?? 'enviada'}',
                                   ),
-                              ],
-                            ),
+                                ),
+                            ],
                           ),
                         ),
                     ],
