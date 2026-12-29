@@ -1,0 +1,20 @@
+// ============================================================
+// REGRAS DO STORAGE (fotos e arquivos) — publicar só na etapa
+// das fotos, quando o plano Blaze for ativado.
+// Aproveitado da Fundação V1 (29/12/2026).
+// ============================================================
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+    // A pasta pessoal de cada usuário: só ele lê e escreve.
+    match /users/{uid}/{allPaths=**} {
+      allow read, write: if request.auth != null && request.auth.uid == uid;
+    }
+    // Mídia compartilhada das conversas: bloqueada por
+    // enquanto — validar por Cloud Functions antes de liberar
+    // uploads em produção.
+    match /chats/{chatId}/{allPaths=**} {
+      allow read, write: if false;
+    }
+  }
+}
