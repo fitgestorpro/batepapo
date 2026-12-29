@@ -52,11 +52,25 @@ class Conversa {
   String get ultimaMensagem =>
       mensagens.isEmpty ? '' : mensagens.last.texto;
 
-  /// Atalho: as iniciais do nome, pra desenhar a bolinha
-  /// do avatar (ex.: "Maria Silva" vira "MS").
+  /// Cria uma cópia mudando só o que for informado.
+  Conversa copiar({
+    String? horaUltima,
+    int? naoLidas,
+    List<Mensagem>? mensagens,
+  }) =>
+      Conversa(
+        nomeContato: nomeContato,
+        horaUltima: horaUltima ?? this.horaUltima,
+        naoLidas: naoLidas ?? this.naoLidas,
+        mensagens: mensagens ?? this.mensagens,
+      );
+
+  /// Iniciais do avatar ("Maria Silva" vira "MS").
   String get iniciais {
-    final partes = nomeContato.trim().split(' ');
-    if (partes.length == 1) return partes.first[0].toUpperCase();
-    return (partes.first[0] + partes.last[0]).toUpperCase();
+    final partes = nomeContato.trim().split(RegExp(r'\s+'));
+    if (partes.first.isEmpty) return '?';
+    String letra(String p) => String.fromCharCode(p.runes.first).toUpperCase();
+    if (partes.length == 1) return letra(partes.first);
+    return letra(partes.first) + letra(partes.last);
   }
 }
