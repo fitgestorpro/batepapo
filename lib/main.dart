@@ -6,13 +6,20 @@
 // (a lista de conversas).
 // ============================================================
 
+import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 
 import 'app_config.dart';
+import 'firebase_config.dart';
+import 'online/entrada.dart';
 import 'telas/lista_conversas.dart';
 import 'tema.dart';
 
-void main() {
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  if (firebaseOpcoes.projectId.isNotEmpty) {
+    await Firebase.initializeApp(options: firebaseOpcoes);
+  }
   // runApp = "coloque este app na tela do celular".
   runApp(const BatePapoApp());
 }
@@ -33,7 +40,9 @@ class BatePapoApp extends StatelessWidget {
       theme: temaApp,
 
       // Primeira tela ao abrir o app:
-      home: const ListaConversas(),
+      home: firebaseOpcoes.projectId.isEmpty
+          ? const ListaConversas()
+          : const Entrada(),
     );
   }
 }
