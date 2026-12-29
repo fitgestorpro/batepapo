@@ -12,7 +12,7 @@ class Mensagem {
   /// O texto da mensagem.
   final String texto;
 
-  /// true = fui EU que mandei (balão à direita, verde).
+  /// true = fui EU que mandei (balão à direita, lilás).
   /// false = foi a OUTRA pessoa (balão à esquerda, branco).
   final bool minha;
 
