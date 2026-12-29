@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import '../app_config.dart';
 import 'contatos.dart';
+import 'push.dart';
 
 /// Mostra o login ou as conversas, conforme a conta.
 class Entrada extends StatelessWidget {
@@ -82,6 +83,14 @@ class _LoginState extends State<Login> {
             : {'email': email},
         SetOptions(merge: true),
       );
+      // Liga o push desta pessoa (salva o endereço de
+      // aviso do aparelho na ficha). Se falhar, o login
+      // continua do mesmo jeito.
+      try {
+        await registrarPushDoUsuario(user.uid);
+      } catch (_) {
+        // Push não pode atrapalhar a entrada.
+      }
     } on FirebaseException catch (e) {
       avisos.showSnackBar(
           SnackBar(content: Text('Não deu certo (${e.code})')));
