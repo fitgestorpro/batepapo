@@ -192,10 +192,21 @@ class PerfilUsuario {
   /// Caminho da foto no aparelho (null = sem foto).
   final String? foto;
 
+  /// PRIVACIDADE (ajustes avançados): quem pode ver o
+  /// meu RECADO — 'todos' (usuários logados) ou
+  /// 'ninguem'. Padrão: 'todos'.
+  final String visibilidadeRecado;
+
+  /// PRIVACIDADE: quem pode ver a minha FOTO de
+  /// perfil — 'todos' ou 'ninguem'. Padrão: 'todos'.
+  final String visibilidadeFoto;
+
   const PerfilUsuario({
     this.nome = '',
     this.recado = 'Olá! Estou usando o BatePapo.',
     this.foto,
+    this.visibilidadeRecado = 'todos',
+    this.visibilidadeFoto = 'todos',
   });
 
   /// Primeira letra do nome, pro avatar (ou "?" sem nome).
@@ -210,6 +221,8 @@ class PerfilUsuario {
         'nome': nome,
         'recado': recado,
         'foto': foto,
+        'visibilidadeRecado': visibilidadeRecado,
+        'visibilidadeFoto': visibilidadeFoto,
       };
 
   /// Recria o perfil a partir do mapa salvo.
@@ -217,6 +230,9 @@ class PerfilUsuario {
         nome: json['nome'] as String? ?? '',
         recado: json['recado'] as String? ?? '',
         foto: json['foto'] as String?,
+        visibilidadeRecado:
+            json['visibilidadeRecado'] as String? ?? 'todos',
+        visibilidadeFoto: json['visibilidadeFoto'] as String? ?? 'todos',
       );
 }
 
