@@ -259,3 +259,9 @@ nosso, trazendo as ideias boas:
 - Tiques estilo WhatsApp nas MINHAS mensagens: 1 tique = enviada, 2 = entregue, 2 AZUIS = a pessoa viu. No online é de verdade (abrir a conversa marca as mensagens dela como lidas no servidor, e o status volta ao vivo); no modo demonstração é SIMULADO (entregue em ~2 s, lida em ~5 s), porque não há outra pessoa no demo.
 - Selo de conta verificada: CÍRCULO LISO azul com o ✓, animado (entra crescendo e pulsando) — desenho escolhido pelo dono em 29/12/2026, no lugar do selo recortado. Aparece ao lado do nome na lista, no chat e no chat online. No exemplo, a Maria Silva (lojinha) é verificada.
 - Segurança do selo: as regras do servidor proíbem o usuário de ligar o próprio verificado — criar a ficha já nasce sem selo e editar o perfil não pode mudar o campo; a concessão é manual, pela administração, direto no console do Firebase.
+
+
+## SELO DE FIDELIDADE (29/12/2026)
+- Decisão do dono: o selo de verificado também se GANHA usando o app — incentivo pra pessoa ficar. Regra escolhida por ele: **6 meses de conta (180 dias) + 30 dias de uso** (abrir o app em 30 dias diferentes). Cumpridas as duas, o selo acende sozinho, com aviso de parabéns; no Meu Perfil (online) a pessoa acompanha o progresso ("faltam X dias de uso").
+- Como funciona: o cadastro grava criadoEm (hora do servidor) e diasUso = 0; a caixa de entrada online conta +1 dia por dia de uso; as REGRAS do servidor travam tudo — data de criação não muda, o contador só sobe 1 por vez com carimbo do servidor e 20 h de intervalo, e o verificado só liga quando as condições constam na ficha (ou pela administração, no console). Sem compra e sem atalho.
+- Detalhe conhecido: quem cadastra às 23h e abre às 7h do dia seguinte tem o dia barrado pela regra das 20 h (o dia conta na abertura seguinte). Aceitável nesta fase; revisar com Functions no lançamento.
