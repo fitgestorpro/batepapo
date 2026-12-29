@@ -12,6 +12,7 @@
 # Também dá pra rodar na mão: aba Actions > "Compilar APK"
 # > Run workflow.
 # ============================================================
+
 name: Compilar APK (Marco Zero)
 
 on:
@@ -35,15 +36,18 @@ jobs:
           channel: stable
           cache: true
 
-      # 3) Gera a pasta android/ do zero, com os arquivos que o
-      #    Flutter precisa para compilar o app pra Android.
+      # 3) Gera a pasta android/ a partir de um projeto-modelo.
+      #    A gente só mantém o código Dart (lib/) no repositório;
+      #    o "andaime" do Android é gerado aqui, na nuvem.
       - name: Gerar a parte Android do projeto
         run: |
           flutter create --platforms=android --org com.northland --project-name batepapo /tmp/andaime
           cp -r /tmp/andaime/android ./android
 
-      # 4) Adiciona a permissão de internet ao app (o app vai
-      #    precisar dela quando se conectar ao servidor).
+      # 3b) Adiciona a permissão de INTERNET no manifesto
+      #     principal do Android. O projeto-modelo só inclui
+      #     essa permissão nas versões de teste; sem ela, a
+      #     versão final não acessa a rede (o servidor!).
       - name: Adicionar permissão de internet
         run: |
           python3 - <<'PYEOF'
@@ -59,26 +63,37 @@ jobs:
           print('Permissao de internet OK')
           PYEOF
 
-      # 5) Baixa as bibliotecas que o app usa.
+      # 4) Baixa as bibliotecas do projeto.
       - name: Baixar as bibliotecas
         run: flutter pub get
 
-      # 6) Analisa o código em busca de erros e problemas.
+      # 5) Confere o código (avisos de qualidade).
       - name: Analisar o código
         run: flutter analyze --no-fatal-infos --no-fatal-warnings
 
-      # 7) Roda os testes automáticos do app.
       - name: Rodar os testes
         run: flutter test
 
-      # 8) Compila o APK (o arquivo instalável do app).
+      # 5b) Ícone próprio do app: desenha o ícone (script em
+      #     Python) e aplica nos tamanhos do Android.
+      - name: Gerar e aplicar o ícone do app
+        run: |
+          pip install --quiet pillow
+          python3 gerar_icone.py
+          dart run flutter_launcher_icons
+
+      # 6) Compila o APK de teste (debug).
+      #    Debug = versão de teste, instala direto no celular
+      #    sem precisar de assinatura de loja.
       - name: Compilar o APK
         run: flutter build apk --debug
 
-      # 9) Guarda o APK como artefato, pra baixar na página
-      #    da execução (Actions > a execução > Artifacts).
+      # 7) Guarda o APK pronto pra baixar.
       - name: Disponibilizar o APK pra baixar
         uses: actions/upload-artifact@v4
         with:
           name: batepapo-apk
           path: build/app/outputs/flutter-apk/app-debug.apk
+
+      # (O AAB e a chave de assinatura fixa ficam pra etapa
+      # de preparação da loja — decisão de 2026-12-29.)
