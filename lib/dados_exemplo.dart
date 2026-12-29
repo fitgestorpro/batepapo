@@ -16,6 +16,9 @@ const List<Conversa> conversasExemplo = [
     nomeContato: 'Maria Silva',
     horaUltima: '09:41',
     naoLidas: 2,
+    // A Maria é a lojinha de bolos: conta VERIFICADA no
+    // exemplo (o selinho azul aparece ao lado do nome).
+    verificado: true,
     mensagens: [
       Mensagem(
         texto: 'Oi! Tudo bem?',
@@ -26,6 +29,7 @@ const List<Conversa> conversasExemplo = [
         texto: 'Tudo bem, e você?',
         minha: true,
         hora: '09:35',
+        status: 'lida',
       ),
       Mensagem(
         texto: 'Você viu que o app novo já está funcionando?',
