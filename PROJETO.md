@@ -223,3 +223,21 @@ Antes de ligar o servidor, o modo demonstração ganhou:
   Novo, Em preparo ou Entregue (selo colorido na lista e no chat) —
   a primeira ferramenta de negócio da estratégia, já testável.
 - **Hora dentro do balão** de cada mensagem.
+
+## IDEIAS APROVEITADAS DA FUNDAÇÃO V1 (29/12/2026)
+
+Ele avaliou um projeto paralelo ("Fundação V1") e decidiu manter o
+nosso, trazendo as ideias boas:
+
+- **Resumo por usuário:** cada pessoa tem sua caixa de entrada em
+  `users/{uid}/conversas/{chatId}` (última mensagem, horário e não
+  lidas). Ao enviar, um pacote único grava a mensagem, o documento
+  da conversa (participantes + última mensagem) e os dois resumos.
+- **Status da mensagem desde já:** toda mensagem online nasce com
+  `status: enviada`; as regras só deixam alterar esse campo (base
+  do ✓✓ entregue/lida).
+- **Regras do Storage prontas:** `storage.rules` (pasta pessoal por
+  usuário; mídia de conversa bloqueada até validação) — publicar na
+  etapa das fotos (plano Blaze).
+- O que NÃO veio: o verde do WhatsApp, a exigência de computador
+  (flutterfire) e o fim do modo demonstração.
