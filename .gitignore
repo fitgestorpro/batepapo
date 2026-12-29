@@ -1,0 +1,10 @@
+# Arquivos que NÃO vão pro GitHub (são gerados na máquina/nuvem).
+.dart_tool/
+.flutter-plugins
+.flutter-plugins-dependencies
+.packages
+.pub-cache/
+.pub/
+build/
+*.iml
+.idea/
