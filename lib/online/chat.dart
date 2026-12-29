@@ -4,7 +4,9 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 
+import '../telas/tela_chamada.dart';
 import '../tema.dart';
+import 'chamada.dart';
 
 const respostasRapidas = [
   'Olá! Como posso ajudar?',
@@ -135,10 +137,44 @@ class _ChatOnlineState extends State<ChatOnline> {
     }
   }
 
+  /// Abre a tela de CHAMADA online (voz ou vídeo): a
+  /// sinalização vai pelo Firestore e o áudio/vídeo vai
+  /// direto de aparelho pra aparelho (WebRTC).
+  void _abrirChamada(TipoChamada tipo) {
+    final eu = FirebaseAuth.instance.currentUser!;
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) => TelaChamada(
+          nomeContato: widget.nome,
+          tipo: tipo,
+          servico: ServicoChamada(
+            meuUid: _eu,
+            meuNome: eu.displayName ?? 'Contato',
+          ),
+          outroUid: widget.outroUid,
+        ),
+      ),
+    );
+  }
+
+
   @override
   Widget build(BuildContext context) => Scaffold(
         backgroundColor: Colors.white,
         appBar: AppBar(
+          actions: [
+            IconButton(
+              tooltip: 'Ligar',
+              icon: const Icon(Icons.call),
+              onPressed: () => _abrirChamada(TipoChamada.voz),
+            ),
+            IconButton(
+              tooltip: 'Chamada de vídeo',
+              icon: const Icon(Icons.videocam),
+              onPressed: () => _abrirChamada(TipoChamada.video),
+            ),
+          ],
           // Nome e, embaixo, o RECADO do perfil da outra
           // pessoa (vem da ficha dela no servidor).
           title: StreamBuilder<DocumentSnapshot<Map<String, dynamic>>>(
