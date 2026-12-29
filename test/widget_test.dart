@@ -128,6 +128,65 @@ void main() {
     expect(copia.inicial, 'W');
   });
 
+  test('Áudio e vídeo viram a última mensagem da lista', () {
+    repositorio.enviarAudio('Maria Silva', '/dados/voz.m4a');
+    var maria = repositorio.porNome('Maria Silva');
+    expect(maria.mensagens.last.audio, '/dados/voz.m4a');
+    expect(maria.ultimaMensagem, '🎤 Áudio');
+    repositorio.enviarVideo('Maria Silva', '/dados/clipe.mp4');
+    maria = repositorio.porNome('Maria Silva');
+    expect(maria.mensagens.last.video, '/dados/clipe.mp4');
+    expect(maria.ultimaMensagem, '🎥 Vídeo');
+    // E sobrevivem à ida e volta do salvamento.
+    final copia = Conversa.deJson(maria.paraJson());
+    expect(copia.mensagens.last.video, '/dados/clipe.mp4');
+  });
+
+  test('Status: postar entra na lista e o velho some', () {
+    repositorio.publicarStatusTexto('Loja aberta hoje!');
+    final meus = repositorio.statusVisiveis.where((s) => s.meu).toList();
+    expect(meus.length, 1);
+    expect(meus.first.texto, 'Loja aberta hoje!');
+    expect(repositorio.meuStatus?.texto, 'Loja aberta hoje!');
+    // Status com mais de 24 horas está expirado.
+    final velho = StatusPost(
+      autor: 'Antigo',
+      texto: 'ontem',
+      quando: DateTime.now().subtract(const Duration(hours: 25)),
+    );
+    expect(velho.expirado, isTrue);
+  });
+
+  testWidgets('A aba Status abre e mostra Meu status', (tester) async {
+    await tester.pumpWidget(const BatePapoApp());
+    await tester.tap(find.byIcon(Icons.donut_large));
+    await tester.pumpAndSettle();
+    expect(find.text('Meu status'), findsOneWidget);
+    expect(find.text('Atualizações recentes'), findsOneWidget);
+    // Os status de exemplo dos contatos aparecem.
+    expect(find.text('Maria Silva'), findsOneWidget);
+  });
+
+  test('Os tiques avançam: enviada, entregue, lida', () async {
+    // Nos testes, a simulação de leitura é instantânea.
+    Repositorio.atrasoEntrega = Duration.zero;
+    Repositorio.atrasoLeitura = Duration.zero;
+    repositorio.enviar('João Pedro', 'oi!');
+    expect(
+        repositorio.porNome('João Pedro').mensagens.last.status, 'enviada');
+    await Future<void>.delayed(const Duration(milliseconds: 50));
+    expect(repositorio.porNome('João Pedro').mensagens.last.status, 'lida');
+    Repositorio.atrasoEntrega = const Duration(seconds: 2);
+    Repositorio.atrasoLeitura = const Duration(seconds: 5);
+  });
+
+  testWidgets('O selinho azul aparece na conta verificada',
+      (tester) async {
+    await tester.pumpWidget(const BatePapoApp());
+    // A Maria Silva é a conta verificada do exemplo.
+    expect(find.byTooltip('Conta verificada'), findsOneWidget);
+  });
+
   testWidgets('Editar o perfil pela tela salva o nome', (tester) async {
     await tester.pumpWidget(const BatePapoApp());
     // Abre o editor de perfil pelo avatar da barra.
