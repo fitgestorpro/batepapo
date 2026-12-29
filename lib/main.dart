@@ -12,6 +12,7 @@ import 'package:flutter/material.dart';
 import 'app_config.dart';
 import 'firebase_config.dart';
 import 'online/entrada.dart';
+import 'repositorio.dart';
 import 'telas/lista_conversas.dart';
 import 'tema.dart';
 
@@ -20,6 +21,9 @@ Future<void> main() async {
   if (firebaseOpcoes.projectId.isNotEmpty) {
     await Firebase.initializeApp(options: firebaseOpcoes);
   }
+  // Traz de volta as conversas salvas no aparelho
+  // (persistência local do modo demonstração).
+  await repositorio.carregar();
   // runApp = "coloque este app na tela do celular".
   runApp(const BatePapoApp());
 }
