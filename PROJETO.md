@@ -241,3 +241,9 @@ nosso, trazendo as ideias boas:
   etapa das fotos (plano Blaze).
 - O que NÃO veio: o verde do WhatsApp, a exigência de computador
   (flutterfire) e o fim do modo demonstração.
+
+## EDITOR DE PERFIL — PARA TODOS OS USUÁRIOS (29/12/2026)
+- Todo usuário do app tem perfil próprio: foto, nome e recado, editáveis na tela "Meu perfil".
+- Modo demonstração: o avatar na barra da lista abre o editor; tudo salva no aparelho (persistência local).
+- Modo online: o ícone de perfil na caixa de entrada abre o mesmo editor; nome e recado salvam na ficha do servidor (users/{uid}), criada já no cadastro — e o recado da outra pessoa aparece embaixo do nome dela no chat.
+- A foto online (visível pros outros) entra na etapa de fotos, com o Firebase Storage (plano Blaze com alertas); por enquanto a foto vale no aparelho, com aviso na própria tela.
