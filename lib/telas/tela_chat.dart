@@ -200,57 +200,57 @@ class _TelaChatState extends State<TelaChat> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      // Barra superior: avatar, nome, etiqueta e o botão
-      // de etiqueta.
+      // Fundo branco no chat, estilo iPhone.
+      backgroundColor: Colors.white,
+      // Barra superior estilo iPhone: foto e nome da
+      // pessoa no CENTRO da barra.
       appBar: AppBar(
-        titleSpacing: 0,
+        centerTitle: true,
+        toolbarHeight: 78,
         title: ListenableBuilder(
           listenable: repositorio,
           builder: (context, _) {
             final conversa = repositorio.porNome(widget.nomeContato);
-            return Row(
+            return Column(
+              mainAxisSize: MainAxisSize.min,
               children: [
                 CircleAvatar(
-                  radius: 18,
+                  radius: 15,
                   backgroundColor: Cores.coral,
                   child: Text(
                     conversa.iniciais,
                     style: const TextStyle(
                       color: Colors.white,
-                      fontSize: 13,
+                      fontSize: 11,
                       fontWeight: FontWeight.bold,
                     ),
                   ),
                 ),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
+                const SizedBox(height: 1),
                       Row(
+                        mainAxisSize: MainAxisSize.min,
                         children: [
                           Flexible(
                             child: Text(
                               widget.nomeContato,
                               overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(
+                                fontSize: 14,
+                                fontWeight: FontWeight.w600,
                             ),
                           ),
                           if (conversa.verificado) ...[
-                            const SizedBox(width: 5),
-                            const SeloVerificado(tamanho: 16),
+                            const SizedBox(width: 4),
+                            const SeloVerificado(tamanho: 13),
                           ],
                         ],
                       ),
                       if (conversa.etiqueta != null)
                         Padding(
-                          padding: const EdgeInsets.only(top: 2),
+                          padding: const EdgeInsets.only(top: 1),
                           child: SeloEtiqueta(etiqueta: conversa.etiqueta!),
                         ),
                     ],
-                  ),
-                ),
-              ],
             );
           },
         ),
@@ -313,14 +313,14 @@ class _TelaChatState extends State<TelaChat> {
         children: [
           Container(
             margin: const EdgeInsets.only(top: 3),
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
             constraints: BoxConstraints(
               maxWidth: MediaQuery.of(context).size.width * 0.75,
             ),
             decoration: BoxDecoration(
               // Lilás pras minhas, branco pras do outro.
-              color: minha ? Cores.balaoMeu : Colors.white,
-              borderRadius: BorderRadius.circular(12),
+              color: minha ? Cores.balaoMeu : Cores.balaoOutro,
+              borderRadius: BorderRadius.circular(20),
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.end,
@@ -355,7 +355,7 @@ class _TelaChatState extends State<TelaChat> {
             if (mensagem.texto.isNotEmpty)
               Text(
                 mensagem.texto,
-                style: const TextStyle(fontSize: 16),
+                style: TextStyle(fontSize: 16, color: minha ? Colors.white : Cores.textoBarra),
               ),
             const SizedBox(height: 2),
             // Só a horinha dentro do balão. O status
@@ -363,7 +363,7 @@ class _TelaChatState extends State<TelaChat> {
             // balão, estilo iPhone.
             Text(
               mensagem.hora,
-              style: TextStyle(fontSize: 11, color: Colors.grey.shade600),
+              style: TextStyle(fontSize: 11, color: minha ? Colors.white70 : Colors.grey.shade600),
             ),
               ],
             ),
@@ -411,7 +411,7 @@ class _TelaChatState extends State<TelaChat> {
                 children: [
                   IconButton(
                     tooltip: 'Anexar foto ou vídeo',
-                    icon: const Icon(Icons.attach_file, color: Cores.indigo),
+                    icon: Icon(Icons.attach_file, color: Colors.grey.shade600),
                     onPressed: _menuAnexar,
                   ),
                   Expanded(
@@ -424,7 +424,7 @@ class _TelaChatState extends State<TelaChat> {
                       decoration: InputDecoration(
                         hintText: 'Mensagem',
                         filled: true,
-                        fillColor: Colors.white,
+                        fillColor: Cores.fundo,
                         contentPadding: const EdgeInsets.symmetric(
                           horizontal: 16,
                           vertical: 10,
@@ -603,11 +603,11 @@ class _BalaoAudioState extends State<BalaoAudio> {
         children: [
           IconButton(
             tooltip: _tocando ? 'Pausar' : 'Ouvir',
-            icon: Icon(_tocando ? Icons.pause : Icons.play_arrow),
+            icon: Icon(_tocando ? Icons.pause : Icons.play_arrow, color: Colors.white),
             onPressed: _alternar,
           ),
-          const Expanded(child: Text('Mensagem de voz')),
-          const Icon(Icons.mic, size: 18, color: Colors.grey),
+          const Expanded(child: Text('Mensagem de voz', style: TextStyle(color: Colors.white))),
+          const Icon(Icons.mic, size: 18, color: Colors.white70),
         ],
       ),
     );
