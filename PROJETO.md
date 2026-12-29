@@ -195,3 +195,13 @@ Pra manter o projeto saudável (e a expectativa no lugar certo), isto aqui **nã
 ---
 
 *Documento de planejamento do projeto — criado em 2026-12-29. Atualizar conforme as fases forem concluídas.*
+
+---
+
+## 6. CUSTOS E REGRAS PRA LANÇAR (anotado em 2026-12-29)
+
+- **Firebase:** guardar fotos usa o **plano Blaze** (pago por uso, com cota grátis). Ele exige cadastrar forma de pagamento — então, antes de ativar, **configurar alertas de gasto** pra não ter surpresa.
+- **Play Store:** conta pessoal nova só publica depois de um teste fechado com **12 testadores por 14 dias seguidos**. Planejar esse período antes de pensar em lançamento.
+- **Leis:** app de mensagens entra no alcance do **ECA Digital** (verificação de idade, supervisão parental, canal de denúncia) e da **LGPD** (dados pessoais). Antes de lançar de verdade, **consultar um advogado**.
+- **Nome:** "BatePapo" é provisório. Já existe o **Bate-papo da UOL** — antes de lançar, pesquisar o nome no **INPI** e, se precisar, trocar (o nome fica num arquivo só do código, a troca é simples).
+- **Assinatura do app:** a chave de assinatura fixa (a "identidade" do app na loja) entra como segredo do repositório na etapa da loja — sem ela, não dá pra atualizar o app depois.
