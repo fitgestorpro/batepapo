@@ -118,4 +118,32 @@ void main() {
     expect(copia.mensagens.length, original.mensagens.length);
     expect(copia.mensagens.last.texto, 'oi, mãe!');
   });
+
+  test('O perfil sobrevive à ida e volta do salvamento', () {
+    repositorio.atualizarPerfil(
+        nome: 'William', recado: 'Loja aberta até às 18h');
+    final copia = PerfilUsuario.deJson(repositorio.perfil.paraJson());
+    expect(copia.nome, 'William');
+    expect(copia.recado, 'Loja aberta até às 18h');
+    expect(copia.inicial, 'W');
+  });
+
+  testWidgets('Editar o perfil pela tela salva o nome', (tester) async {
+    await tester.pumpWidget(const BatePapoApp());
+    // Abre o editor de perfil pelo avatar da barra.
+    await tester.tap(find.byTooltip('Meu perfil'));
+    await tester.pumpAndSettle();
+    expect(find.text('Meu perfil'), findsOneWidget);
+    // Escreve o nome e salva.
+    await tester.enterText(
+        find.byType(TextField).first, 'William Gabriel');
+    await tester.tap(find.text('Salvar'));
+    await tester.pumpAndSettle();
+    // De volta à lista: o perfil ficou salvo no repositório.
+    expect(repositorio.perfil.nome, 'William Gabriel');
+    // E ao reabrir o editor, o nome continua lá.
+    await tester.tap(find.byTooltip('Meu perfil'));
+    await tester.pumpAndSettle();
+    expect(find.text('William Gabriel'), findsOneWidget);
+  });
 }
