@@ -62,6 +62,19 @@ class _LoginState extends State<Login> {
         'uid': user.uid,
         'nome': _criando ? nome : (user.displayName ?? email),
       });
+      // Ficha do perfil do usuário (nome e recado são
+      // editáveis depois, na tela Meu Perfil). Ao entrar de
+      // novo, NÃO sobrescreve o que a pessoa já editou.
+      await FirebaseFirestore.instance.doc('users/${user.uid}').set(
+        _criando
+            ? {
+                'nome': nome,
+                'email': email,
+                'recado': 'Olá! Estou usando o BatePapo.',
+              }
+            : {'email': email},
+        SetOptions(merge: true),
+      );
     } on FirebaseException catch (e) {
       avisos.showSnackBar(
           SnackBar(content: Text('Não deu certo (${e.code})')));
