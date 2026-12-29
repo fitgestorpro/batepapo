@@ -10,11 +10,22 @@ class Repositorio extends ChangeNotifier {
 
   List<Conversa> get conversas => List.unmodifiable(_conversas);
 
-  Conversa porNome(String nome) =>
-      _conversas.firstWhere((c) => c.nomeContato == nome);
+  /// Busca uma conversa pelo nome do contato.
+  /// Se não achar (nome trocado/removido), devolve uma
+  /// conversa vazia em vez de travar o app.
+  Conversa porNome(String nome) => _conversas.firstWhere(
+        (c) => c.nomeContato == nome,
+        orElse: () => Conversa(
+          nomeContato: nome,
+          horaUltima: '',
+          naoLidas: 0,
+          mensagens: const [],
+        ),
+      );
 
   void marcarComoLida(String nome) {
     final i = _conversas.indexWhere((c) => c.nomeContato == nome);
+    if (i < 0) return; // Nome não existe: não faz nada (sem travar).
     if (_conversas[i].naoLidas == 0) return;
     _conversas[i] = _conversas[i].copiar(naoLidas: 0);
     notifyListeners();
@@ -23,6 +34,7 @@ class Repositorio extends ChangeNotifier {
   /// Guarda a mensagem e leva a conversa para o topo.
   void enviar(String nome, String texto) {
     final i = _conversas.indexWhere((c) => c.nomeContato == nome);
+    if (i < 0) return; // Nome não existe: não faz nada (sem travar).
     final agora = DateTime.now();
     final hora = '${agora.hour.toString().padLeft(2, '0')}:'
         '${agora.minute.toString().padLeft(2, '0')}';
@@ -37,6 +49,16 @@ class Repositorio extends ChangeNotifier {
         ],
       ),
     );
+    notifyListeners();
+  }
+
+  /// Volta as conversas ao estado inicial (dados de exemplo).
+  /// Usado pelos testes automáticos, pra um teste não
+  /// sujar o estado do outro.
+  void reiniciar() {
+    _conversas
+      ..clear()
+      ..addAll(conversasExemplo);
     notifyListeners();
   }
 }
