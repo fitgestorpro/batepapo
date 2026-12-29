@@ -146,12 +146,23 @@ class _ListaConversasState extends State<ListaConversas> {
         ),
       ),
 
-      // Nome do contato (uma linha só, com "..." se for longo).
-      title: Text(
-        conversa.nomeContato,
-        maxLines: 1,
-        overflow: TextOverflow.ellipsis,
-        style: const TextStyle(fontWeight: FontWeight.w600),
+      // Nome do contato (uma linha só, com "..." se for
+      // longo) e o selinho azul, se for conta verificada.
+      title: Row(
+        children: [
+          Flexible(
+            child: Text(
+              conversa.nomeContato,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(fontWeight: FontWeight.w600),
+            ),
+          ),
+          if (conversa.verificado) ...[
+            const SizedBox(width: 5),
+            const SeloVerificado(tamanho: 16),
+          ],
+        ],
       ),
 
       // Última mensagem (uma linha só, com "..." se for
