@@ -37,6 +37,11 @@ class _TelaPerfilState extends State<TelaPerfil> {
   bool _carregando = true;
   bool _salvando = false;
 
+  // Selo de fidelidade (só no online): progresso da pessoa.
+  bool _verificadoOnline = false;
+  int _diasUso = 0;
+  DateTime? _criadoEm;
+
   bool get _online => widget.meuUid != null;
 
   @override
@@ -61,6 +66,9 @@ class _TelaPerfilState extends State<TelaPerfil> {
         if (dados != null) {
           _nome.text = (dados['nome'] as String?) ?? _nome.text;
           _recado.text = (dados['recado'] as String?) ?? _recado.text;
+          _verificadoOnline = dados['verificado'] == true;
+          _diasUso = (dados['diasUso'] as num?)?.toInt() ?? 0;
+          _criadoEm = (dados['criadoEm'] as Timestamp?)?.toDate();
         }
       } catch (_) {
         // Sem rede: fica o que está no aparelho.
@@ -88,6 +96,29 @@ class _TelaPerfilState extends State<TelaPerfil> {
     await File(escolhida.path).copy(destino.path);
     if (!mounted) return;
     setState(() => _fotoLocal = destino.path);
+  }
+
+  /// O texto do progresso pro selo de fidelidade:
+  /// quanto falta de tempo de conta e de dias de uso.
+  String _textoProgressoSelo() {
+    final diasConta = _criadoEm == null
+        ? 0
+        : DateTime.now().difference(_criadoEm!).inDays;
+    final faltaConta = 180 - diasConta;
+    final faltaUso = 30 - _diasUso;
+    final partes = <String>[];
+    if (faltaConta > 0) {
+      partes.add('faltam $faltaConta dias de conta');
+    }
+    if (faltaUso > 0) {
+      partes.add('faltam $faltaUso dias de uso');
+    }
+    if (partes.isEmpty) {
+      return 'Selo de fidelidade: condições cumpridas — '
+          'ele acende na próxima abertura do app.';
+    }
+    return 'Selo de fidelidade: ${partes.join(' e ')} '
+        '($_diasUso de 30 dias de uso).';
   }
 
   Future<void> _salvar() async {
@@ -183,6 +214,34 @@ class _TelaPerfilState extends State<TelaPerfil> {
                       textAlign: TextAlign.center,
                       style: TextStyle(color: Colors.grey, fontSize: 12),
                     ),
+                  ),
+                  const SizedBox(height: 16),
+                  // SELO DE FIDELIDADE: o progresso da pessoa
+                  // (ou o selo, se ela já ganhou).
+                  Container(
+                    padding: const EdgeInsets.all(12),
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: _verificadoOnline
+                        ? const Row(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              SeloVerificado(tamanho: 20),
+                              SizedBox(width: 8),
+                              Text(
+                                'Conta verificada (fidelidade)',
+                                style: TextStyle(fontWeight: FontWeight.w600),
+                              ),
+                            ],
+                          )
+                        : Text(
+                            _textoProgressoSelo(),
+                            textAlign: TextAlign.center,
+                            style: const TextStyle(
+                                color: Colors.grey, fontSize: 13),
+                          ),
                   ),
                 ],
                 const SizedBox(height: 24),
