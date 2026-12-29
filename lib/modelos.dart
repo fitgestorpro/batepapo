@@ -3,13 +3,14 @@
 // ------------------------------------------------------------
 // Pense num modelo como um formulário em branco:
 // ele define QUAIS informações cada coisa tem.
-// Por enquanto os dados são de exemplo (fictícios);
-// na Fase 1 eles virão do servidor (Firebase).
+// Os dados nascem de exemplo e são salvos no próprio
+// celular (persistência local); na Etapa 2 eles passam
+// a vir também do servidor (Firebase).
 // ============================================================
 
 /// Uma mensagem dentro de uma conversa.
 class Mensagem {
-  /// O texto da mensagem.
+  /// O texto da mensagem (vazio quando é só foto).
   final String texto;
 
   /// true = fui EU que mandei (balão à direita, lilás).
@@ -19,11 +20,31 @@ class Mensagem {
   /// Horário em texto simples, ex.: "09:41".
   final String hora;
 
+  /// Caminho da foto no aparelho (null = mensagem sem foto).
+  final String? foto;
+
   const Mensagem({
     required this.texto,
     required this.minha,
     required this.hora,
+    this.foto,
   });
+
+  /// Vira um mapa simples, pra salvar no aparelho (JSON).
+  Map<String, dynamic> paraJson() => {
+        'texto': texto,
+        'minha': minha,
+        'hora': hora,
+        'foto': foto,
+      };
+
+  /// Recria a mensagem a partir do mapa salvo.
+  factory Mensagem.deJson(Map<String, dynamic> json) => Mensagem(
+        texto: json['texto'] as String? ?? '',
+        minha: json['minha'] as bool? ?? false,
+        hora: json['hora'] as String? ?? '',
+        foto: json['foto'] as String?,
+      );
 }
 
 /// Uma conversa da lista inicial (uma pessoa + as mensagens dela).
@@ -40,29 +61,68 @@ class Conversa {
   /// As mensagens dessa conversa.
   final List<Mensagem> mensagens;
 
+  /// Etapa do pedido (ferramenta do lojista):
+  /// null = sem etiqueta; senão "Novo", "Em preparo"
+  /// ou "Entregue".
+  final String? etiqueta;
+
   const Conversa({
     required this.nomeContato,
     required this.horaUltima,
     required this.naoLidas,
     required this.mensagens,
+    this.etiqueta,
   });
 
-  /// Atalho: o texto da última mensagem da conversa
-  /// (é o que aparece embaixo do nome, na lista inicial).
-  String get ultimaMensagem =>
-      mensagens.isEmpty ? '' : mensagens.last.texto;
+  /// Atalho: o que aparece embaixo do nome, na lista inicial.
+  /// Foto sem texto aparece como "📷 Foto".
+  String get ultimaMensagem {
+    if (mensagens.isEmpty) return '';
+    final ultima = mensagens.last;
+    if (ultima.foto != null && ultima.texto.isEmpty) return '📷 Foto';
+    return ultima.texto;
+  }
+
+  /// Marcador interno do copiar(): significa "não mexer".
+  static const _naoMexer = Object();
 
   /// Cria uma cópia mudando só o que for informado.
+  /// (A etiqueta usa o marcador porque null também é um
+  /// valor válido: tirar a etiqueta.)
   Conversa copiar({
     String? horaUltima,
     int? naoLidas,
     List<Mensagem>? mensagens,
+    Object? etiqueta = _naoMexer,
   }) =>
       Conversa(
         nomeContato: nomeContato,
         horaUltima: horaUltima ?? this.horaUltima,
         naoLidas: naoLidas ?? this.naoLidas,
         mensagens: mensagens ?? this.mensagens,
+        etiqueta: etiqueta == _naoMexer
+            ? this.etiqueta
+            : etiqueta as String?,
+      );
+
+  /// Vira um mapa simples, pra salvar no aparelho (JSON).
+  Map<String, dynamic> paraJson() => {
+        'nomeContato': nomeContato,
+        'horaUltima': horaUltima,
+        'naoLidas': naoLidas,
+        'etiqueta': etiqueta,
+        'mensagens': mensagens.map((m) => m.paraJson()).toList(),
+      };
+
+  /// Recria a conversa a partir do mapa salvo.
+  factory Conversa.deJson(Map<String, dynamic> json) => Conversa(
+        nomeContato: json['nomeContato'] as String? ?? '',
+        horaUltima: json['horaUltima'] as String? ?? '',
+        naoLidas: json['naoLidas'] as int? ?? 0,
+        etiqueta: json['etiqueta'] as String?,
+        mensagens: (json['mensagens'] as List<dynamic>? ?? [])
+            .map((m) => Mensagem.deJson(m as Map<String, dynamic>))
+            .toList(),
       );
 
   /// Iniciais do avatar ("Maria Silva" vira "MS").
