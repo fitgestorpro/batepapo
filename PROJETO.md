@@ -247,3 +247,15 @@ nosso, trazendo as ideias boas:
 - Modo demonstração: o avatar na barra da lista abre o editor; tudo salva no aparelho (persistência local).
 - Modo online: o ícone de perfil na caixa de entrada abre o mesmo editor; nome e recado salvam na ficha do servidor (users/{uid}), criada já no cadastro — e o recado da outra pessoa aparece embaixo do nome dela no chat.
 - A foto online (visível pros outros) entra na etapa de fotos, com o Firebase Storage (plano Blaze com alertas); por enquanto a foto vale no aparelho, com aviso na própria tela.
+
+
+## STATUS + MÍDIA NO CHAT (29/12/2026)
+- Status igual ao do WhatsApp (modo demonstração): aba Status com "Meu status" e atualizações dos contatos, anel colorido no avatar, postar texto ou foto, abre em tela cheia e SOME em 24 horas (vale no aparelho; o status online entra com a etapa de mídia/Storage).
+- Mídia no chat (modo demonstração): além da foto, agora dá pra mandar VÍDEO da galeria (player no balão) e ÁUDIO gravado na hora (botão vira microfone com o campo vazio; tocando de novo, para e envia; balão com tocar/pausar). Permissão de microfone entra no manifesto pelo fluxo de compilação.
+- No modo online, foto/vídeo/áudio entre pessoas dependem do Firebase Storage (plano Blaze com alertas de gasto) — etapa de mídia, junto com a foto de perfil online.
+- Privacidade (regras do servidor): conversa e mensagens só pros dois participantes; caixa de entrada e contatos só do dono; perfil (nome/recado) legível por usuários logados e editável só pelo dono. Sem criptografia de ponta a ponta por enquanto — LGPD + advogado antes do lançamento comercial.
+
+## TIQUES DE LEITURA + SELO VERIFICADO (29/12/2026)
+- Tiques estilo WhatsApp nas MINHAS mensagens: 1 tique = enviada, 2 = entregue, 2 AZUIS = a pessoa viu. No online é de verdade (abrir a conversa marca as mensagens dela como lidas no servidor, e o status volta ao vivo); no modo demonstração é SIMULADO (entregue em ~2 s, lida em ~5 s), porque não há outra pessoa no demo.
+- Selo de conta verificada: CÍRCULO LISO azul com o ✓, animado (entra crescendo e pulsando) — desenho escolhido pelo dono em 29/12/2026, no lugar do selo recortado. Aparece ao lado do nome na lista, no chat e no chat online. No exemplo, a Maria Silva (lojinha) é verificada.
+- Segurança do selo: as regras do servidor proíbem o usuário de ligar o próprio verificado — criar a ficha já nasce sem selo e editar o perfil não pode mudar o campo; a concessão é manual, pela administração, direto no console do Firebase.
