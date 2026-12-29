@@ -4,11 +4,17 @@
 // Mostra os balões de mensagem e o campo de digitar.
 // Balão à DIREITA (lilás) = mensagem minha.
 // Balão à ESQUERDA (branco) = mensagem da outra pessoa.
-// Por enquanto, enviar mensagem só coloca ela na tela
-// (ainda não vai pra nenhum servidor — isso é a Fase 1).
+// Dá pra anexar foto da galeria e marcar a conversa com
+// etiqueta de pedido (Novo, Em preparo, Entregue).
+// Tudo fica salvo no aparelho; o envio pra outra pessoa
+// de verdade é a Etapa 2 (servidor).
 // ============================================================
 
+import 'dart:io';
+
 import 'package:flutter/material.dart';
+import 'package:image_picker/image_picker.dart';
+import 'package:path_provider/path_provider.dart';
 
 import '../modelos.dart';
 import '../repositorio.dart';
@@ -43,36 +49,118 @@ class _TelaChatState extends State<TelaChat> {
     if (_rolagem.hasClients) _rolagem.jumpTo(0);
   }
 
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      // Barra superior com o nome do contato.
-      appBar: AppBar(
-        titleSpacing: 0,
-        title: Row(
+  /// Anexa uma foto da galeria: copia o arquivo pra pasta
+  /// do app (pra não sumir) e manda como mensagem.
+  Future<void> _anexarFoto() async {
+    final avisos = ScaffoldMessenger.of(context);
+    try {
+      final escolhida =
+          await ImagePicker().pickImage(source: ImageSource.gallery);
+      if (escolhida == null) return; // Ele desistiu: nada muda.
+      final pasta = await getApplicationDocumentsDirectory();
+      final destino = File(
+          '${pasta.path}/foto_${DateTime.now().millisecondsSinceEpoch}.jpg');
+      await File(escolhida.path).copy(destino.path);
+      repositorio.enviarFoto(widget.nomeContato, destino.path);
+      if (_rolagem.hasClients) _rolagem.jumpTo(0);
+    } catch (_) {
+      avisos.showSnackBar(
+        const SnackBar(content: Text('Não deu pra anexar a foto')),
+      );
+    }
+  }
+
+  /// Abre a cartelinha pra escolher a etiqueta do pedido.
+  void _escolherEtiqueta() {
+    final atual = repositorio.porNome(widget.nomeContato).etiqueta;
+    showModalBottomSheet<void>(
+      context: context,
+      builder: (context) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
           children: [
-            CircleAvatar(
-              radius: 18,
-              backgroundColor: Cores.coral,
-              child: Text(
-                repositorio.porNome(widget.nomeContato).iniciais,
-                style: const TextStyle(
-                  color: Colors.white,
-                  fontSize: 13,
-                  fontWeight: FontWeight.bold,
+            const ListTile(
+              title: Text(
+                'Etiqueta do pedido',
+                style: TextStyle(fontWeight: FontWeight.bold),
+              ),
+            ),
+            for (final opcao in <String?>[null, ...etiquetasPedido])
+              ListTile(
+                leading: Icon(
+                  opcao == null ? Icons.label_off : Icons.label,
+                  color: opcao == null ? Colors.grey : corEtiqueta(opcao),
                 ),
+                title: Text(opcao ?? 'Sem etiqueta'),
+                trailing:
+                    atual == opcao ? const Icon(Icons.check) : null,
+                onTap: () {
+                  repositorio.definirEtiqueta(widget.nomeContato, opcao);
+                  Navigator.pop(context);
+                },
               ),
-            ),
-            const SizedBox(width: 10),
-            Expanded(
-              child: Text(
-                widget.nomeContato,
-                overflow: TextOverflow.ellipsis,
-              ),
-            ),
           ],
         ),
       ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      // Barra superior: avatar, nome, etiqueta e o botão
+      // de etiqueta.
+      appBar: AppBar(
+        titleSpacing: 0,
+        title: ListenableBuilder(
+          listenable: repositorio,
+          builder: (context, _) {
+            final conversa = repositorio.porNome(widget.nomeContato);
+            return Row(
+              children: [
+                CircleAvatar(
+                  radius: 18,
+                  backgroundColor: Cores.coral,
+                  child: Text(
+                    conversa.iniciais,
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontSize: 13,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        widget.nomeContato,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                      if (conversa.etiqueta != null)
+                        Padding(
+                          padding: const EdgeInsets.only(top: 2),
+                          child: SeloEtiqueta(etiqueta: conversa.etiqueta!),
+                        ),
+                    ],
+                  ),
+                ),
+              ],
+            );
+          },
+        ),
+        actions: [
+          IconButton(
+            tooltip: 'Etiqueta do pedido',
+            icon: const Icon(Icons.label_outline),
+            onPressed: _escolherEtiqueta,
+          ),
+        ],
+      ),
+
       body: Column(
         children: [
           Expanded(
@@ -101,14 +189,16 @@ class _TelaChatState extends State<TelaChat> {
               },
             ),
           ),
-          // Campo de digitar + botão de enviar.
+
+          // Campo de digitar + botões.
           _campoDigitar(),
         ],
       ),
     );
   }
 
-  /// Monta UM balão de mensagem.
+  /// Monta UM balão de mensagem (texto e/ou foto, com a
+  /// horinha embaixo).
   Widget _balao(Mensagem mensagem) {
     final minha = mensagem.minha;
     return Align(
@@ -128,10 +218,28 @@ class _TelaChatState extends State<TelaChat> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.end,
           children: [
-            Text(
-              mensagem.texto,
-              style: const TextStyle(fontSize: 16),
-            ),
+            if (mensagem.foto != null)
+              Padding(
+                padding: EdgeInsets.only(bottom: mensagem.texto.isEmpty ? 0 : 6),
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(8),
+                  child: Image.file(
+                    File(mensagem.foto!),
+                    width: 220,
+                    fit: BoxFit.cover,
+                    errorBuilder: (_, __, ___) => const SizedBox(
+                      width: 220,
+                      height: 120,
+                      child: Icon(Icons.broken_image, color: Colors.grey),
+                    ),
+                  ),
+                ),
+              ),
+            if (mensagem.texto.isNotEmpty)
+              Text(
+                mensagem.texto,
+                style: const TextStyle(fontSize: 16),
+              ),
             const SizedBox(height: 2),
             Text(
               mensagem.hora,
@@ -143,13 +251,19 @@ class _TelaChatState extends State<TelaChat> {
     );
   }
 
-  /// A barrinha de baixo: campo de texto + botão redondo de enviar.
+  /// A barrinha de baixo: anexar foto, campo de texto e o
+  /// botão redondo de enviar.
   Widget _campoDigitar() {
     return SafeArea(
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
         child: Row(
           children: [
+            IconButton(
+              tooltip: 'Anexar foto',
+              icon: const Icon(Icons.photo, color: Cores.indigo),
+              onPressed: _anexarFoto,
+            ),
             Expanded(
               child: TextField(
                 controller: _campoTexto,
