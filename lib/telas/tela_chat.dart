@@ -81,6 +81,15 @@ class _TelaChatState extends State<TelaChat> {
               builder: (context, _) {
                 final mensagens =
                     repositorio.porNome(widget.nomeContato).mensagens;
+                if (mensagens.isEmpty) {
+                  return const Center(
+                    child: Text(
+                      'Nenhuma mensagem ainda.\nEnvie a primeira!',
+                      textAlign: TextAlign.center,
+                      style: TextStyle(color: Colors.grey),
+                    ),
+                  );
+                }
                 return ListView.builder(
                   controller: _rolagem,
                   reverse: true,
@@ -144,6 +153,10 @@ class _TelaChatState extends State<TelaChat> {
             Expanded(
               child: TextField(
                 controller: _campoTexto,
+                // Texto longo quebra em várias linhas (até 5),
+                // em vez de rolar pro lado.
+                minLines: 1,
+                maxLines: 5,
                 decoration: InputDecoration(
                   hintText: 'Mensagem',
                   filled: true,
