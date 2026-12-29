@@ -1,12 +1,14 @@
 // ============================================================
-// TESTES AUTOMÁTICOS — conferem o básico do app e as
-// correções já feitas, pra nenhuma quebra voltar quieta.
-// Antes de cada teste, o repositório volta ao estado
-// inicial (um teste não suja o outro).
+// TESTES AUTOMÁTICOS — conferem o básico do app, as
+// correções já feitas e as melhorias pré-online
+// (persistência, foto e etiquetas), pra nenhuma quebra
+// voltar quieta. Antes de cada teste, o repositório volta
+// ao estado inicial (um teste não suja o outro).
 // ============================================================
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:batepapo/main.dart';
 import 'package:batepapo/modelos.dart';
@@ -14,6 +16,8 @@ import 'package:batepapo/repositorio.dart';
 
 void main() {
   setUp(() {
+    // Gaveta de salvamento falsa, só pros testes.
+    SharedPreferences.setMockInitialValues({});
     repositorio.reiniciar();
   });
 
@@ -66,6 +70,24 @@ void main() {
     expect(find.text('Maria Silva'), findsNothing);
   });
 
+  testWidgets('Dá pra marcar a conversa com etiqueta de pedido',
+      (tester) async {
+    await tester.pumpWidget(const BatePapoApp());
+    await tester.tap(find.text('Maria Silva'));
+    await tester.pumpAndSettle();
+    // Abre a cartelinha de etiquetas e escolhe "Em preparo".
+    await tester.tap(find.byIcon(Icons.label_outline));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Em preparo'));
+    await tester.pumpAndSettle();
+    // O selo aparece no chat...
+    expect(find.text('Em preparo'), findsWidgets);
+    // ...e continua na lista, ao voltar.
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    expect(find.text('Em preparo'), findsOneWidget);
+  });
+
   test('Iniciais: nome vazio vira "?" e acento não quebra', () {
     Conversa conversa(String nome) => Conversa(
           nomeContato: nome,
@@ -77,5 +99,23 @@ void main() {
     expect(conversa('   ').iniciais, '?');
     expect(conversa('Mãe').iniciais, 'M');
     expect(conversa('Maria Silva').iniciais, 'MS');
+  });
+
+  test('Foto enviada vira a última mensagem da lista', () {
+    repositorio.enviarFoto('Maria Silva', '/dados/foto_teste.jpg');
+    final maria = repositorio.porNome('Maria Silva');
+    expect(maria.mensagens.last.foto, '/dados/foto_teste.jpg');
+    expect(maria.ultimaMensagem, '📷 Foto');
+  });
+
+  test('A conversa sobrevive à ida e volta do salvamento', () {
+    repositorio.definirEtiqueta('Mãe', 'Novo');
+    repositorio.enviar('Mãe', 'oi, mãe!');
+    final original = repositorio.porNome('Mãe');
+    final copia = Conversa.deJson(original.paraJson());
+    expect(copia.nomeContato, original.nomeContato);
+    expect(copia.etiqueta, 'Novo');
+    expect(copia.mensagens.length, original.mensagens.length);
+    expect(copia.mensagens.last.texto, 'oi, mãe!');
   });
 }
