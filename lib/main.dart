@@ -14,6 +14,7 @@ import 'firebase_config.dart';
 import 'online/entrada.dart';
 import 'repositorio.dart';
 import 'telas/lista_conversas.dart';
+import 'telas/tela_status.dart';
 import 'tema.dart';
 
 Future<void> main() async {
@@ -45,8 +46,44 @@ class BatePapoApp extends StatelessWidget {
 
       // Primeira tela ao abrir o app:
       home: firebaseOpcoes.projectId.isEmpty
-          ? const ListaConversas()
+          ? const TelaInicial()
           : const Entrada(),
+    );
+  }
+}
+
+/// A casca do modo demonstração: barra de baixo com
+/// CONVERSAS e STATUS (igual ao WhatsApp). O modo online
+/// ganha a mesma casca quando o status online entrar
+/// (etapa de mídia/Storage).
+class TelaInicial extends StatefulWidget {
+  const TelaInicial({super.key});
+
+  @override
+  State<TelaInicial> createState() => _TelaInicialState();
+}
+
+class _TelaInicialState extends State<TelaInicial> {
+  int _aba = 0;
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      body: _aba == 0 ? const ListaConversas() : const TelaStatus(),
+      bottomNavigationBar: BottomNavigationBar(
+        currentIndex: _aba,
+        onTap: (i) => setState(() => _aba = i),
+        items: const [
+          BottomNavigationBarItem(
+            icon: Icon(Icons.chat),
+            label: 'Conversas',
+          ),
+          BottomNavigationBarItem(
+            icon: Icon(Icons.donut_large),
+            label: 'Status',
+          ),
+        ],
+      ),
     );
   }
 }
