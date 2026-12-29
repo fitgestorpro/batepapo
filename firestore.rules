@@ -15,18 +15,51 @@ service cloud.firestore {
       // logado pode LER (é o que aparece pros contatos,
       // como no WhatsApp); só o DONO pode escrever.
       allow read: if request.auth != null;
-      // Ao CRIAR a ficha, ninguém nasce "verificado".
+      // Ao CRIAR a ficha, ninguém nasce "verificado", e o
+      // relógio da fidelidade nasce zerado: data de criação
+      // é a hora do servidor e dias de uso começam em 0.
       allow create: if request.auth != null
         && request.auth.uid == uid
-        && request.resource.data.get('verificado', false) == false;
-      // Ao EDITAR, o campo verificado NÃO pode mudar: o
-      // selo azul é concedido só pela administração do
-      // app (direto no console), nunca pelo próprio
-      // usuário.
+        && request.resource.data.get('verificado', false) == false
+        && request.resource.data.get('criadoEm', null) == request.time
+        && request.resource.data.get('diasUso', 0) == 0;
+      // Ao EDITAR: a data de criação NUNCA muda, e o selo
+      // só acende de dois jeitos — concessão manual da
+      // administração (direto no console, fora destas
+      // regras) ou o SELO DE FIDELIDADE abaixo.
       allow update: if request.auth != null
         && request.auth.uid == uid
-        && request.resource.data.get('verificado', false)
-            == resource.data.get('verificado', false);
+        && request.resource.data.get('criadoEm', null)
+            == resource.data.get('criadoEm', null)
+        && (
+          // FIDELIDADE: só o campo verificado muda, de
+          // desligado pra ligado, com 180+ dias de conta
+          // e 30+ dias de uso registrados.
+          (resource.data.get('verificado', false) == false
+            && request.resource.data.get('verificado', false) == true
+            && request.resource.data.diff(resource.data)
+                .affectedKeys().hasOnly(['verificado'])
+            && resource.data.get('criadoEm', null) is timestamp
+            && request.time
+                >= resource.data.criadoEm + duration.value(180, 'd')
+            && resource.data.get('diasUso', 0) >= 30)
+          ||
+          // EDIÇÃO COMUM: verificado não muda; o contador
+          // de dias de uso fica igual OU sobe 1 — e só com
+          // o carimbo do servidor e 20 h desde o último dia
+          // contado (nada de farmar o selo na mão).
+          (request.resource.data.get('verificado', false)
+              == resource.data.get('verificado', false)
+            && (request.resource.data.get('diasUso', 0)
+                  == resource.data.get('diasUso', 0)
+              || (request.resource.data.get('diasUso', 0)
+                    == resource.data.get('diasUso', 0) + 1
+                && request.resource.data.get('ultimoDiaUso', null)
+                    == request.time
+                && (resource.data.get('ultimoDiaUso', null) == null
+                  || request.time >= resource.data.ultimoDiaUso
+                      + duration.value(20, 'h')))))
+        );
       allow delete: if false;
 
       // Contatos (lista de quem a pessoa já adicionou).
