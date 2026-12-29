@@ -306,20 +306,25 @@ class _TelaChatState extends State<TelaChat> {
     return Align(
       // Minha mensagem gruda na direita; a do outro, na esquerda.
       alignment: minha ? Alignment.centerRight : Alignment.centerLeft,
-      child: Container(
-        margin: const EdgeInsets.symmetric(vertical: 3),
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-        constraints: BoxConstraints(
-          maxWidth: MediaQuery.of(context).size.width * 0.75,
-        ),
-        decoration: BoxDecoration(
-          // Lilás pras minhas, branco pras do outro.
-          color: minha ? Cores.balaoMeu : Colors.white,
-          borderRadius: BorderRadius.circular(12),
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.end,
-          children: [
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment:
+            minha ? CrossAxisAlignment.end : CrossAxisAlignment.start,
+        children: [
+          Container(
+            margin: const EdgeInsets.only(top: 3),
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+            constraints: BoxConstraints(
+              maxWidth: MediaQuery.of(context).size.width * 0.75,
+            ),
+            decoration: BoxDecoration(
+              // Lilás pras minhas, branco pras do outro.
+              color: minha ? Cores.balaoMeu : Colors.white,
+              borderRadius: BorderRadius.circular(12),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.end,
+              children: [
             if (mensagem.foto != null)
               Padding(
                 padding: EdgeInsets.only(bottom: mensagem.texto.isEmpty ? 0 : 6),
@@ -353,24 +358,24 @@ class _TelaChatState extends State<TelaChat> {
                 style: const TextStyle(fontSize: 16),
               ),
             const SizedBox(height: 2),
-            // Horinha e, nas MINHAS mensagens, os tiques:
-            // enviada, entregue e LIDA (azul, quando a
-            // pessoa viu a conversa).
-            Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(
-                  mensagem.hora,
-                  style: TextStyle(fontSize: 11, color: Colors.grey.shade600),
-                ),
-                if (minha) ...[
-                  const SizedBox(width: 4),
-                  ChecagemMensagem(status: mensagem.status),
-                ],
+            // Só a horinha dentro do balão. O status
+            // (Entregue/Lida) vai ESCRITO embaixo do
+            // balão, estilo iPhone.
+            Text(
+              mensagem.hora,
+              style: TextStyle(fontSize: 11, color: Colors.grey.shade600),
+            ),
               ],
             ),
-          ],
-        ),
+          ),
+          // Nas MINHAS mensagens, o status escrito embaixo
+          // do balão (enviada não mostra nada).
+          if (minha)
+            Padding(
+              padding: const EdgeInsets.only(right: 4, bottom: 3),
+              child: StatusMensagem(status: mensagem.status),
+            ),
+        ],
       ),
     );
   }
