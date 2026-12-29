@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
@@ -26,6 +28,7 @@ class _ChatOnlineState extends State<ChatOnline> {
   late final String _chatId;
   late final CollectionReference<Map<String, dynamic>> _mensagens;
   late final Stream<QuerySnapshot<Map<String, dynamic>>> _fluxo;
+  StreamSubscription<QuerySnapshot<Map<String, dynamic>>>? _assinatura;
 
   @override
   void initState() {
@@ -39,10 +42,24 @@ class _ChatOnlineState extends State<ChatOnline> {
         .limit(100)
         .snapshots();
     _zerarNaoLidas();
+    // Com a conversa ABERTA, toda mensagem DELA que chega
+    // (ou já estava) é marcada como LIDA — é isso que
+    // acende os tiques azuis no celular dela.
+    _assinatura = _fluxo.listen((snap) {
+      final pendentes = snap.docs.where((d) =>
+          d['de'] == widget.outroUid && (d['status'] ?? '') != 'lida');
+      if (pendentes.isEmpty) return;
+      final batch = FirebaseFirestore.instance.batch();
+      for (final d in pendentes) {
+        batch.update(d.reference, {'status': 'lida'});
+      }
+      batch.commit().catchError((_) => null);
+    });
   }
 
   @override
   void dispose() {
+    _assinatura?.cancel();
     _texto.dispose();
     super.dispose();
   }
@@ -123,29 +140,37 @@ class _ChatOnlineState extends State<ChatOnline> {
         appBar: AppBar(
           // Nome e, embaixo, o RECADO do perfil da outra
           // pessoa (vem da ficha dela no servidor).
-          title: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(widget.nome),
-              StreamBuilder<DocumentSnapshot<Map<String, dynamic>>>(
-                stream: FirebaseFirestore.instance
-                    .doc('users/${widget.outroUid}')
-                    .snapshots(),
-                builder: (context, s) {
-                  final recado = s.data?.data()?['recado'] as String?;
-                  if (recado == null || recado.isEmpty) {
-                    return const SizedBox.shrink();
-                  }
-                  return Text(
-                    recado,
-                    style: const TextStyle(
-                      fontSize: 12,
-                      fontWeight: FontWeight.normal,
+          title: StreamBuilder<DocumentSnapshot<Map<String, dynamic>>>(
+            stream: FirebaseFirestore.instance
+                .doc('users/${widget.outroUid}')
+                .snapshots(),
+            builder: (context, s) {
+              final dados = s.data?.data();
+              final recado = dados?['recado'] as String?;
+              final verificado = dados?['verificado'] == true;
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      Flexible(child: Text(widget.nome)),
+                      if (verificado) ...[
+                        const SizedBox(width: 5),
+                        const SeloVerificado(tamanho: 16),
+                      ],
+                    ],
+                  ),
+                  if (recado != null && recado.isNotEmpty)
+                    Text(
+                      recado,
+                      style: const TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.normal,
+                      ),
                     ),
-                  );
-                },
-              ),
-            ],
+                ],
+              );
+            },
           ),
         ),
         body: SafeArea(
@@ -173,7 +198,20 @@ class _ChatOnlineState extends State<ChatOnline> {
                                   : Colors.white,
                               borderRadius: BorderRadius.circular(12),
                             ),
-                            child: Text('${d['texto']}'),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.end,
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Text('${d['texto']}'),
+                                // Nas MINHAS mensagens, os
+                                // tiques (a outra pessoa viu =
+                                // azul).
+                                if (d['de'] == _eu)
+                                  ChecagemMensagem(
+                                    status: '${d['status'] ?? 'enviada'}',
+                                  ),
+                              ],
+                            ),
                           ),
                         ),
                     ],
