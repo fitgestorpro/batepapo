@@ -33,6 +33,8 @@ void main() {
   });
 
   testWidgets('A mensagem enviada continua ao reabrir', (tester) async {
+    Repositorio.atrasoEntrega = Duration.zero;
+    Repositorio.atrasoLeitura = Duration.zero;
     await tester.pumpWidget(const BatePapoApp());
     await tester.tap(find.text('Maria Silva'));
     await tester.pumpAndSettle();
@@ -45,6 +47,8 @@ void main() {
     await tester.tap(find.text('Maria Silva'));
     await tester.pumpAndSettle();
     expect(find.text('teste 123'), findsOneWidget);
+    Repositorio.atrasoEntrega = const Duration(seconds: 2);
+    Repositorio.atrasoLeitura = const Duration(seconds: 5);
   });
 
   testWidgets('O contador de não lidas zera ao abrir a conversa',
