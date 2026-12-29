@@ -1,0 +1,66 @@
+# ============================================================
+# FLUXO DO GITHUB ACTIONS — compila o APK de graça na nuvem.
+# ------------------------------------------------------------
+# Como funciona, em linguagem simples:
+# 1. Toda vez que o código novo sobe pro GitHub (push),
+#    um computador do GitHub acorda sozinho;
+# 2. Ele instala o Flutter, gera a parte "Android" do projeto
+#    (a pasta android/, que a gente não escreve à mão),
+#    baixa as bibliotecas e COMPILA o app;
+# 3. No fim, ele guarda o APK pronto pra baixar na página
+#    da execução (Actions > a execução > Artifacts).
+# Também dá pra rodar na mão: aba Actions > "Compilar APK"
+# > Run workflow.
+# ============================================================
+
+name: Compilar APK (Marco Zero)
+
+on:
+  push: # roda a cada envio de código novo
+  workflow_dispatch: # permite rodar manualmente pelo botão
+
+jobs:
+  build:
+    name: Compilar o APK
+    runs-on: ubuntu-latest # computador Linux do GitHub (grátis)
+
+    steps:
+      # 1) Baixa o código do repositório.
+      - name: Baixar o código
+        uses: actions/checkout@v4
+
+      # 2) Instala o Flutter (versão estável mais recente).
+      - name: Instalar o Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      # 3) Gera a pasta android/ a partir de um projeto-modelo.
+      #    A gente só mantém o código Dart (lib/) no repositório;
+      #    o "andaime" do Android é gerado aqui, na nuvem.
+      - name: Gerar a parte Android do projeto
+        run: |
+          flutter create --platforms=android --project-name batepapo /tmp/andaime
+          cp -r /tmp/andaime/android ./android
+
+      # 4) Baixa as bibliotecas do projeto.
+      - name: Baixar as bibliotecas
+        run: flutter pub get
+
+      # 5) Confere o código (avisos de qualidade).
+      - name: Analisar o código
+        run: flutter analyze
+
+      # 6) Compila o APK de teste (debug).
+      #    Debug = versão de teste, instala direto no celular
+      #    sem precisar de assinatura de loja.
+      - name: Compilar o APK
+        run: flutter build apk --debug
+
+      # 7) Guarda o APK pronto pra baixar.
+      - name: Disponibilizar o APK pra baixar
+        uses: actions/upload-artifact@v4
+        with:
+          name: batepapo-apk
+          path: build/app/outputs/flutter-apk/app-debug.apk
