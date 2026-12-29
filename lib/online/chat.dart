@@ -23,6 +23,7 @@ class ChatOnline extends StatefulWidget {
 class _ChatOnlineState extends State<ChatOnline> {
   final _texto = TextEditingController();
   final _eu = FirebaseAuth.instance.currentUser!.uid;
+  late final String _chatId;
   late final CollectionReference<Map<String, dynamic>> _mensagens;
   late final Stream<QuerySnapshot<Map<String, dynamic>>> _fluxo;
 
@@ -30,12 +31,14 @@ class _ChatOnlineState extends State<ChatOnline> {
   void initState() {
     super.initState();
     final ids = [_eu, widget.outroUid]..sort();
+    _chatId = ids.join('_');
     _mensagens = FirebaseFirestore.instance
-        .collection('chats/${ids.join('_')}/mensagens');
+        .collection('chats/$_chatId/mensagens');
     _fluxo = _mensagens
         .orderBy('em', descending: true)
         .limit(100)
         .snapshots();
+    _zerarNaoLidas();
   }
 
   @override
@@ -44,14 +47,71 @@ class _ChatOnlineState extends State<ChatOnline> {
     super.dispose();
   }
 
+  /// Ao abrir a conversa, zera o MEU contador de não lidas
+  /// no resumo da minha caixa de entrada.
+  Future<void> _zerarNaoLidas() async {
+    try {
+      final ref = FirebaseFirestore.instance
+          .doc('users/$_eu/conversas/$_chatId');
+      final snap = await ref.get();
+      if (snap.exists) await ref.update({'naoLidas': 0});
+    } catch (_) {
+      // Sem resumo ainda: nada a zerar.
+    }
+  }
+
+  /// Envia a mensagem e atualiza TUDO de uma vez (pacote
+  /// único): a mensagem, o documento da conversa e o resumo
+  /// na caixa de entrada dos dois — ideia aproveitada da
+  /// Fundação V1.
   Future<void> _enviar() async {
     final t = _texto.text.trim();
     if (t.isEmpty) return;
     _texto.clear();
     final avisos = ScaffoldMessenger.of(context);
+    final db = FirebaseFirestore.instance;
+    final eu = FirebaseAuth.instance.currentUser!;
+    final agora = FieldValue.serverTimestamp();
     try {
-      await _mensagens.add(
-          {'de': _eu, 'texto': t, 'em': FieldValue.serverTimestamp()});
+      final batch = db.batch();
+      batch.set(_mensagens.doc(), {
+        'de': _eu,
+        'texto': t,
+        'em': agora,
+        'status': 'enviada',
+      });
+      batch.set(
+        db.doc('chats/$_chatId'),
+        {
+          'participantes': [_eu, widget.outroUid],
+          'ultimaMensagem': t,
+          'ultimaHora': agora,
+        },
+        SetOptions(merge: true),
+      );
+      batch.set(
+        db.doc('users/$_eu/conversas/$_chatId'),
+        {
+          'comUid': widget.outroUid,
+          'comNome': widget.nome,
+          'ultimaMensagem': t,
+          'hora': agora,
+          'naoLidas': 0,
+        },
+        SetOptions(merge: true),
+      );
+      batch.set(
+        db.doc('users/${widget.outroUid}/conversas/$_chatId'),
+        {
+          'comUid': _eu,
+          'comNome': eu.displayName ?? 'Contato',
+          'ultimaMensagem': t,
+          'hora': agora,
+          'naoLidas': FieldValue.increment(1),
+        },
+        SetOptions(merge: true),
+      );
+      await batch.commit();
     } on FirebaseException catch (e) {
       avisos.showSnackBar(
           SnackBar(content: Text('Não enviada (${e.code})')));
