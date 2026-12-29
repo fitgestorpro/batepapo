@@ -12,7 +12,6 @@
 # Também dá pra rodar na mão: aba Actions > "Compilar APK"
 # > Run workflow.
 # ============================================================
-
 name: Compilar APK (Marco Zero)
 
 on:
@@ -36,29 +35,48 @@ jobs:
           channel: stable
           cache: true
 
-      # 3) Gera a pasta android/ a partir de um projeto-modelo.
-      #    A gente só mantém o código Dart (lib/) no repositório;
-      #    o "andaime" do Android é gerado aqui, na nuvem.
+      # 3) Gera a pasta android/ do zero, com os arquivos que o
+      #    Flutter precisa para compilar o app pra Android.
       - name: Gerar a parte Android do projeto
         run: |
-          flutter create --platforms=android --project-name batepapo /tmp/andaime
+          flutter create --platforms=android --org com.northland --project-name batepapo /tmp/andaime
           cp -r /tmp/andaime/android ./android
 
-      # 4) Baixa as bibliotecas do projeto.
+      # 4) Adiciona a permissão de internet ao app (o app vai
+      #    precisar dela quando se conectar ao servidor).
+      - name: Adicionar permissão de internet
+        run: |
+          python3 - <<'PYEOF'
+          caminho = 'android/app/src/main/AndroidManifest.xml'
+          with open(caminho, encoding='utf-8') as f:
+              conteudo = f.read()
+          permissao = '<uses-permission android:name="android.permission.INTERNET"/>'
+          if permissao not in conteudo:
+              fim = conteudo.index('>', conteudo.index('<manifest')) + 1
+              conteudo = conteudo[:fim] + '\n    ' + permissao + conteudo[fim:]
+              with open(caminho, 'w', encoding='utf-8') as f:
+                  f.write(conteudo)
+          print('Permissao de internet OK')
+          PYEOF
+
+      # 5) Baixa as bibliotecas que o app usa.
       - name: Baixar as bibliotecas
         run: flutter pub get
 
-      # 5) Confere o código (avisos de qualidade).
+      # 6) Analisa o código em busca de erros e problemas.
       - name: Analisar o código
-        run: flutter analyze   --no-fatal-infos --no-fatal-warnings
+        run: flutter analyze --no-fatal-infos --no-fatal-warnings
 
-      # 6) Compila o APK de teste (debug).
-      #    Debug = versão de teste, instala direto no celular
-      #    sem precisar de assinatura de loja.
+      # 7) Roda os testes automáticos do app.
+      - name: Rodar os testes
+        run: flutter test
+
+      # 8) Compila o APK (o arquivo instalável do app).
       - name: Compilar o APK
         run: flutter build apk --debug
 
-      # 7) Guarda o APK pronto pra baixar.
+      # 9) Guarda o APK como artefato, pra baixar na página
+      #    da execução (Actions > a execução > Artifacts).
       - name: Disponibilizar o APK pra baixar
         uses: actions/upload-artifact@v4
         with:
