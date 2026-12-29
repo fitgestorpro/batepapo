@@ -44,23 +44,27 @@ jobs:
           flutter create --platforms=android --org com.northland --project-name batepapo /tmp/andaime
           cp -r /tmp/andaime/android ./android
 
-      # 3b) Adiciona a permissão de INTERNET no manifesto
+      # 3b) Adiciona as permissões de INTERNET (pro servidor)
+      #     e de MICROFONE (pra mensagem de voz) no manifesto
       #     principal do Android. O projeto-modelo só inclui
-      #     essa permissão nas versões de teste; sem ela, a
-      #     versão final não acessa a rede (o servidor!).
-      - name: Adicionar permissão de internet
+      #     a de internet nas versões de teste; sem elas, a
+      #     versão final não acessa a rede nem grava áudio.
+      - name: Adicionar permissões (internet e microfone)
         run: |
           python3 - <<'PYEOF'
           caminho = 'android/app/src/main/AndroidManifest.xml'
           with open(caminho, encoding='utf-8') as f:
               conteudo = f.read()
-          permissao = '<uses-permission android:name="android.permission.INTERNET"/>'
-          if permissao not in conteudo:
-              fim = conteudo.index('>', conteudo.index('<manifest')) + 1
-              conteudo = conteudo[:fim] + '\n    ' + permissao + conteudo[fim:]
-              with open(caminho, 'w', encoding='utf-8') as f:
-                  f.write(conteudo)
-          print('Permissao de internet OK')
+          for permissao in (
+              '<uses-permission android:name="android.permission.INTERNET"/>',
+              '<uses-permission android:name="android.permission.RECORD_AUDIO"/>',
+          ):
+              if permissao not in conteudo:
+                  fim = conteudo.index('>', conteudo.index('<manifest')) + 1
+                  conteudo = conteudo[:fim] + '\n    ' + permissao + conteudo[fim:]
+          with open(caminho, 'w', encoding='utf-8') as f:
+              f.write(conteudo)
+          print('Permissoes OK')
           PYEOF
 
       # 4) Baixa as bibliotecas do projeto.
