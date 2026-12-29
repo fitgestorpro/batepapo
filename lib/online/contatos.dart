@@ -3,6 +3,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 
 import '../app_config.dart';
+import '../telas/tela_perfil.dart';
 import '../tema.dart';
 import 'chat.dart';
 
@@ -98,6 +99,16 @@ class Contatos extends StatelessWidget {
       appBar: AppBar(
         title: const Text(AppConfig.nomeApp),
         actions: [
+          IconButton(
+            tooltip: 'Meu perfil',
+            icon: const Icon(Icons.account_circle),
+            onPressed: () => Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (_) => TelaPerfil(meuUid: uid),
+              ),
+            ),
+          ),
           IconButton(
             tooltip: 'Sair',
             icon: const Icon(Icons.logout),
