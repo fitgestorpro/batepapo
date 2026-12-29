@@ -1,0 +1,106 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:flutter/material.dart';
+
+import '../app_config.dart';
+import 'contatos.dart';
+
+/// Mostra o login ou as conversas, conforme a conta.
+class Entrada extends StatelessWidget {
+  const Entrada({super.key});
+
+  @override
+  Widget build(BuildContext context) => StreamBuilder<User?>(
+        stream: FirebaseAuth.instance.authStateChanges(),
+        builder: (context, s) =>
+            s.data == null ? const Login() : const Contatos(),
+      );
+}
+
+class Login extends StatefulWidget {
+  const Login({super.key});
+
+  @override
+  State<Login> createState() => _LoginState();
+}
+
+class _LoginState extends State<Login> {
+  final _nome = TextEditingController();
+  final _email = TextEditingController();
+  final _senha = TextEditingController();
+  bool _criando = false;
+  bool _ocupado = false;
+
+  @override
+  void dispose() {
+    _nome.dispose();
+    _email.dispose();
+    _senha.dispose();
+    super.dispose();
+  }
+
+  Future<void> _entrar() async {
+    final email = _email.text.trim().toLowerCase();
+    final nome = _nome.text.trim();
+    final avisos = ScaffoldMessenger.of(context);
+    if (_criando && nome.isEmpty) {
+      avisos.showSnackBar(const SnackBar(content: Text('Informe seu nome')));
+      return;
+    }
+    setState(() => _ocupado = true);
+    try {
+      final auth = FirebaseAuth.instance;
+      final conta = _criando
+          ? await auth.createUserWithEmailAndPassword(
+              email: email, password: _senha.text)
+          : await auth.signInWithEmailAndPassword(
+              email: email, password: _senha.text);
+      final user = conta.user!;
+      if (_criando) await user.updateDisplayName(nome);
+      // Cadastro que permite ser encontrado pelo e-mail exato.
+      await FirebaseFirestore.instance.doc('emails/$email').set({
+        'uid': user.uid,
+        'nome': _criando ? nome : (user.displayName ?? email),
+      });
+    } on FirebaseException catch (e) {
+      avisos.showSnackBar(
+          SnackBar(content: Text('Não deu certo (${e.code})')));
+    }
+    if (mounted) setState(() => _ocupado = false);
+  }
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+        appBar: AppBar(title: const Text(AppConfig.nomeApp)),
+        body: ListView(
+          padding: const EdgeInsets.all(24),
+          children: [
+            if (_criando)
+              TextField(
+                controller: _nome,
+                decoration: const InputDecoration(labelText: 'Seu nome'),
+              ),
+            TextField(
+              controller: _email,
+              keyboardType: TextInputType.emailAddress,
+              decoration: const InputDecoration(labelText: 'E-mail'),
+            ),
+            TextField(
+              controller: _senha,
+              obscureText: true,
+              decoration: const InputDecoration(
+                  labelText: 'Senha (mínimo 6 caracteres)'),
+            ),
+            const SizedBox(height: 24),
+            FilledButton(
+              onPressed: _ocupado ? null : _entrar,
+              child: Text(_criando ? 'Criar conta' : 'Entrar'),
+            ),
+            TextButton(
+              onPressed: () => setState(() => _criando = !_criando),
+              child: Text(_criando ? 'Já tenho conta' : 'Criar uma conta'),
+            ),
+          ],
+        ),
+      );
+}
