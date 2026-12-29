@@ -120,7 +120,34 @@ class _ChatOnlineState extends State<ChatOnline> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-        appBar: AppBar(title: Text(widget.nome)),
+        appBar: AppBar(
+          // Nome e, embaixo, o RECADO do perfil da outra
+          // pessoa (vem da ficha dela no servidor).
+          title: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(widget.nome),
+              StreamBuilder<DocumentSnapshot<Map<String, dynamic>>>(
+                stream: FirebaseFirestore.instance
+                    .doc('users/${widget.outroUid}')
+                    .snapshots(),
+                builder: (context, s) {
+                  final recado = s.data?.data()?['recado'] as String?;
+                  if (recado == null || recado.isEmpty) {
+                    return const SizedBox.shrink();
+                  }
+                  return Text(
+                    recado,
+                    style: const TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.normal,
+                    ),
+                  );
+                },
+              ),
+            ],
+          ),
+        ),
         body: SafeArea(
           child: Column(
             children: [
