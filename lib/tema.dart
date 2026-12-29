@@ -6,35 +6,62 @@ import 'package:flutter/material.dart';
 /// translúcidas, balões bem redondos — o MEU balão é
 /// ÍNDIGO com texto branco; o do outro, cinza claro.
 class Cores {
-  static const indigo = Color(0xFF2E2A72);
-  static const coral = Color(0xFFD9482B);
-  static const fundo = Color(0xFFF2F2F7);
-  static const balaoMeu = Color(0xFF2E2A72);
-  static const balaoOutro = Color(0xFFE9E9EB);
-  static const barra = Color(0xFFFAFAFC);
-  static const textoBarra = Color(0xFF141419);
+  static const indigo = Color(0xFF2456E6);
+  static const coral = Color(0xFF22C3E6);
+
+  /// TEMA ESCURO ligado? (Ajustes > Aparência.) Quem
+  /// muda esta flag é o repositório: ele lê a escolha
+  /// salva na abertura e sincroniza a cada troca. Os
+  /// tokens de superfície/texto abaixo são GETTERS:
+  /// devolvem a paleta clara ou a escura conforme a
+  /// flag. O balão MEU continua índigo nos dois temas
+  /// (é a cor da marca) e o texto dele, branco.
+  static bool modoEscuro = false;
+
+  static Color get fundo =>
+      modoEscuro ? const Color(0xFF0B0B10) : const Color(0xFFF2F2F7);
+  static const balaoMeu = Color(0xFF2456E6);
+  static Color get balaoOutro =>
+      modoEscuro ? const Color(0xFF26262E) : const Color(0xFFE9E9EB);
+  static Color get barra =>
+      modoEscuro ? const Color(0xFF17171D) : const Color(0xFFFAFAFC);
+  static Color get textoBarra =>
+      modoEscuro ? const Color(0xFFF5F5F7) : const Color(0xFF141419);
 }
 
-final temaApp = ThemeData(
-  useMaterial3: true,
-  colorScheme: ColorScheme.fromSeed(seedColor: Cores.indigo),
-  scaffoldBackgroundColor: Cores.fundo,
-  appBarTheme: const AppBarTheme(
-    backgroundColor: Cores.barra,
-    foregroundColor: Cores.textoBarra,
-    elevation: 0,
-    titleTextStyle: TextStyle(
-      color: Cores.textoBarra,
-      fontSize: 17,
-      fontWeight: FontWeight.w600,
-    ),
-  ),
-  bottomNavigationBarTheme: const BottomNavigationBarThemeData(
-    backgroundColor: Cores.barra,
-    selectedItemColor: Cores.indigo,
-    unselectedItemColor: Color(0xFF787880),
-  ),
-);
+/// Sobe um número quando um ajuste VISUAL muda (tema
+/// escuro, tamanho da fonte). A raiz do app (main)
+/// escuta este sinal e reconstrói a casca com os
+/// valores novos — sem precisar fechar e abrir.
+final ValueNotifier<int> versaoVisual = ValueNotifier(0);
+
+/// O tema do app, montado NA HORA (função, não
+/// constante): assim ele enxerga a flag do tema
+/// escuro e troca a paleta junto.
+ThemeData temaApp() => ThemeData(
+      useMaterial3: true,
+      brightness: Cores.modoEscuro ? Brightness.dark : Brightness.light,
+      colorScheme: ColorScheme.fromSeed(
+        seedColor: Cores.indigo,
+        brightness: Cores.modoEscuro ? Brightness.dark : Brightness.light,
+      ),
+      scaffoldBackgroundColor: Cores.fundo,
+      appBarTheme: AppBarTheme(
+        backgroundColor: Cores.barra,
+        foregroundColor: Cores.textoBarra,
+        elevation: 0,
+        titleTextStyle: TextStyle(
+          color: Cores.textoBarra,
+          fontSize: 17,
+          fontWeight: FontWeight.w600,
+        ),
+      ),
+      bottomNavigationBarTheme: BottomNavigationBarThemeData(
+        backgroundColor: Cores.barra,
+        selectedItemColor: Cores.indigo,
+        unselectedItemColor: const Color(0xFF787880),
+      ),
+    );
 
 // ============================================================
 // ETIQUETAS DE PEDIDO — a conversa do lojista anda por etapas:
@@ -50,7 +77,7 @@ Color corEtiqueta(String etiqueta) {
     case 'Novo':
       return const Color(0xFFB07D10); // âmbar escuro
     case 'Em preparo':
-      return const Color(0xFFD9482B); // coral
+      return const Color(0xFF0E7C99); // ciano escuro
     case 'Entregue':
       return const Color(0xFF2E7D32); // verde escuro
     default:
@@ -94,7 +121,7 @@ class SeloEtiqueta extends StatelessWidget {
 // ============================================================
 
 /// A cor azul do selo de verificado.
-const corVerificado = Color(0xFF1D9BF0);
+const corVerificado = Color(0xFF2456E6);
 
 class SeloVerificado extends StatefulWidget {
   /// Tamanho do selo (padrão: 18, pequeno ao lado do nome).
