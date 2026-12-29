@@ -93,7 +93,7 @@ class _ListaConversasState extends State<ListaConversas> {
         title: _buscando
             ? TextField(
                 autofocus: true,
-                style: const TextStyle(color: Cores.textoBarra),
+                style: TextStyle(color: Cores.textoBarra),
                 cursorColor: Cores.indigo,
                 decoration: const InputDecoration(
                   hintText: 'Buscar contato',
@@ -153,6 +153,7 @@ class _ListaConversasState extends State<ListaConversas> {
       ),
     );
   }
+
 
   /// Monta UMA linha da lista (uma conversa), com a
   /// linhinha divisória recuada, estilo iPhone.
