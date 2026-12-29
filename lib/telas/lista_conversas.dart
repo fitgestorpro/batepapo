@@ -111,6 +111,7 @@ class _ListaConversasState extends State<ListaConversas> {
           ),
         ),
       ),
+
       // Nome do contato (uma linha só, com "..." se for longo).
       title: Text(
         conversa.nomeContato,
@@ -118,12 +119,25 @@ class _ListaConversasState extends State<ListaConversas> {
         overflow: TextOverflow.ellipsis,
         style: const TextStyle(fontWeight: FontWeight.w600),
       ),
-      // Última mensagem (uma linha só, com "..." se for longa).
-      subtitle: Text(
-        conversa.ultimaMensagem,
-        maxLines: 1,
-        overflow: TextOverflow.ellipsis,
+
+      // Última mensagem (uma linha só, com "..." se for
+      // longa) e, se tiver, o selo da etiqueta do pedido.
+      subtitle: Row(
+        children: [
+          Expanded(
+            child: Text(
+              conversa.ultimaMensagem,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
+          ),
+          if (conversa.etiqueta != null) ...[
+            const SizedBox(width: 8),
+            SeloEtiqueta(etiqueta: conversa.etiqueta!),
+          ],
+        ],
       ),
+
       // Do lado direito: o horário e, se tiver,
       // a bolinha coral com o número de não lidas.
       trailing: Column(
@@ -158,6 +172,7 @@ class _ListaConversasState extends State<ListaConversas> {
             ),
         ],
       ),
+
       // Ao tocar na conversa: abre a tela do chat.
       onTap: () {
         repositorio.marcarComoLida(conversa.nomeContato);
