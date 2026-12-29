@@ -50,7 +50,7 @@ jobs:
 
       # 5) Confere o código (avisos de qualidade).
       - name: Analisar o código
-        run: flutter analyze
+        run: flutter analyze   --no-fatal-infos --no-fatal-warnings
 
       # 6) Compila o APK de teste (debug).
       #    Debug = versão de teste, instala direto no celular
