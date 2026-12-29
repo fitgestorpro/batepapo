@@ -15,7 +15,19 @@ service cloud.firestore {
       // logado pode LER (é o que aparece pros contatos,
       // como no WhatsApp); só o DONO pode escrever.
       allow read: if request.auth != null;
-      allow write: if request.auth != null && request.auth.uid == uid;
+      // Ao CRIAR a ficha, ninguém nasce "verificado".
+      allow create: if request.auth != null
+        && request.auth.uid == uid
+        && request.resource.data.get('verificado', false) == false;
+      // Ao EDITAR, o campo verificado NÃO pode mudar: o
+      // selo azul é concedido só pela administração do
+      // app (direto no console), nunca pelo próprio
+      // usuário.
+      allow update: if request.auth != null
+        && request.auth.uid == uid
+        && request.resource.data.get('verificado', false)
+            == resource.data.get('verificado', false);
+      allow delete: if false;
 
       // Contatos (lista de quem a pessoa já adicionou).
       match /contatos/{outro} {
