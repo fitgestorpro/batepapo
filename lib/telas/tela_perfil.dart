@@ -19,6 +19,7 @@ import 'package:path_provider/path_provider.dart';
 
 import '../repositorio.dart';
 import '../tema.dart';
+import 'tela_ajustes.dart';
 
 class TelaPerfil extends StatefulWidget {
   /// Preenchido no modo online: o id do usuário logado.
@@ -66,6 +67,13 @@ class _TelaPerfilState extends State<TelaPerfil> {
         if (dados != null) {
           _nome.text = (dados['nome'] as String?) ?? _nome.text;
           _recado.text = (dados['recado'] as String?) ?? _recado.text;
+          // As visibilidades de privacidade do servidor
+          // valem também no aparelho (a subpágina de
+          // Privacidade lê do repositório).
+          repositorio.atualizarPerfil(
+            visibilidadeRecado: dados['visibilidadeRecado'] as String?,
+            visibilidadeFoto: dados['visibilidadeFoto'] as String?,
+          );
           _verificadoOnline = dados['verificado'] == true;
           _diasUso = (dados['diasUso'] as num?)?.toInt() ?? 0;
           _criadoEm = (dados['criadoEm'] as Timestamp?)?.toDate();
@@ -121,6 +129,7 @@ class _TelaPerfilState extends State<TelaPerfil> {
         '($_diasUso de 30 dias de uso).';
   }
 
+
   Future<void> _salvar() async {
     setState(() => _salvando = true);
     // Salva no aparelho (vale nos dois modos).
@@ -138,6 +147,11 @@ class _TelaPerfilState extends State<TelaPerfil> {
             .set({
           'nome': _nome.text.trim(),
           'recado': _recado.text.trim(),
+          // As visibilidades de privacidade (Ajustes >
+          // Privacidade) viajam junto, pra ficha do
+          // servidor ficar completa e igual à do aparelho.
+          'visibilidadeRecado': repositorio.perfil.visibilidadeRecado,
+          'visibilidadeFoto': repositorio.perfil.visibilidadeFoto,
         }, SetOptions(merge: true));
       } catch (_) {
         // Sem rede: ficou salvo no aparelho; sincroniza
@@ -269,6 +283,26 @@ class _TelaPerfilState extends State<TelaPerfil> {
                 FilledButton(
                   onPressed: _salvando ? null : _salvar,
                   child: Text(_salvando ? 'Salvando...' : 'Salvar'),
+                ),
+                const SizedBox(height: 24),
+                // Atalho pros AJUSTES, no mesmo modo desta
+                // tela (demonstração ou online).
+                Container(
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: ListTile(
+                    leading: const Icon(Icons.settings_outlined),
+                    title: const Text('Ajustes'),
+                    trailing: const Icon(Icons.chevron_right),
+                    onTap: () => Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (_) => TelaAjustes(online: _online),
+                      ),
+                    ),
+                  ),
                 ),
               ],
             ),
