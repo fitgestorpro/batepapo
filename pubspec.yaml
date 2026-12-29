@@ -19,11 +19,22 @@ dependencies:
   firebase_core: ^4.0.0
   firebase_auth: ^6.0.0
   cloud_firestore: ^6.0.0
+  shared_preferences: ^2.3.0
+  image_picker: ^1.1.0
+  path_provider: ^2.1.0
 
 dev_dependencies:
   flutter_test:
     sdk: flutter
   flutter_lints: ^3.0.0
+  flutter_launcher_icons: ^0.14.0
 
 flutter:
   uses-material-design: true
+
+# Ícone do app: gerado a partir de assets/icon/icon.png
+# (o desenho é feito pelo script gerar_icone.py na nuvem).
+flutter_launcher_icons:
+  android: true
+  image_path: "assets/icon/icon.png"
+  min_sdk_android: 21
