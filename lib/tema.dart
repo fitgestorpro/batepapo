@@ -40,7 +40,8 @@ Color corEtiqueta(String etiqueta) {
   }
 }
 
-/// O selinho colorido com o nome da etapa.
+/// O selinho da etiqueta, que aparece embaixo do nome
+/// na barra do chat e na lista de conversas.
 class SeloEtiqueta extends StatelessWidget {
   final String etiqueta;
 
@@ -49,17 +50,17 @@ class SeloEtiqueta extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
       decoration: BoxDecoration(
-        color: corEtiqueta(etiqueta),
+        color: corEtiqueta(etiqueta).withOpacity(0.15),
         borderRadius: BorderRadius.circular(8),
       ),
       child: Text(
         etiqueta,
-        style: const TextStyle(
-          color: Colors.white,
-          fontSize: 10,
+        style: TextStyle(
+          fontSize: 11,
           fontWeight: FontWeight.bold,
+          color: corEtiqueta(etiqueta),
         ),
       ),
     );
@@ -68,126 +69,43 @@ class SeloEtiqueta extends StatelessWidget {
 
 
 // ============================================================
-// SELO DE CONTA VERIFICADA — CÍRCULO LISO azul com o ✓
-// (desenho escolhido pelo dono do projeto em 29/12/2026,
-// no lugar do selo recortado). Aparece ao lado do nome
-// de contas verificadas. Animado: entra crescendo com
-// um pulso suave (o anel ao redor expande e some).
+// SELO DE VERIFICADO — a estrelinha azul de conta
+// verificada, que aparece ao lado do nome.
 // ============================================================
 
-/// A cor azul do selo de verificado.
-const corVerificado = Color(0xFF1D9BF0);
-
-class SeloVerificado extends StatefulWidget {
-  /// Tamanho do selo (padrão: 18, pequeno ao lado do nome).
+/// Selo azul de conta verificada.
+class SeloVerificado extends StatelessWidget {
   final double tamanho;
 
   const SeloVerificado({super.key, this.tamanho = 18});
 
   @override
-  State<SeloVerificado> createState() => _SeloVerificadoState();
-}
-
-class _SeloVerificadoState extends State<SeloVerificado>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController _controle;
-
-  @override
-  void initState() {
-    super.initState();
-    // Uma vez só: entra crescendo e pulsa duas vezes.
-    _controle = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 2400),
-    )..forward();
-  }
-
-  @override
-  void dispose() {
-    _controle.dispose();
-    super.dispose();
-  }
-
-  @override
   Widget build(BuildContext context) {
-    final t = widget.tamanho;
-    return Tooltip(
-      message: 'Conta verificada',
-      child: AnimatedBuilder(
-        animation: _controle,
-        builder: (context, _) {
-          final v = _controle.value;
-          // Crescimento elástico no começo (0 → 35%).
-          final entrada = v < 0.35
-              ? Curves.elasticOut.transform(v / 0.35)
-              : 1.0;
-          // Pulso: o anel expande e some, duas vezes
-          // (35% → 100% da animação).
-          final pulso = v <= 0.35 ? 0.0 : (v - 0.35) / 0.65;
-          final anelEscala = 1.0 + 0.45 * pulso;
-          final anelOpacidade =
-              pulso == 0.0 ? 0.0 : (1.0 - pulso) * 0.55;
-          return SizedBox(
-            width: t * 1.5,
-            height: t * 1.5,
-            child: Stack(
-              alignment: Alignment.center,
-              children: [
-                // O anel do pulso.
-                Container(
-                  width: t * anelEscala,
-                  height: t * anelEscala,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    border: Border.all(
-                      color: corVerificado.withOpacity(anelOpacidade),
-                      width: 2,
-                    ),
-                  ),
-                ),
-                // O círculo liso com o ✓.
-                Transform.scale(
-                  scale: entrada,
-                  child: Container(
-                    width: t,
-                    height: t,
-                    decoration: const BoxDecoration(
-                      shape: BoxShape.circle,
-                      color: corVerificado,
-                    ),
-                    child: Icon(
-                      Icons.check,
-                      color: Colors.white,
-                      size: t * 0.66,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          );
-        },
-      ),
-    );
+    return Icon(Icons.verified, size: tamanho, color: Colors.blue);
   }
 }
 
-/// Os "tiques" da mensagem (estilo WhatsApp), só pras
-/// MINHAS mensagens: 1 tique cinza = enviada; 2 tiques
-/// cinza = entregue; 2 tiques AZUIS = a pessoa viu.
-class ChecagemMensagem extends StatelessWidget {
+/// O status da MINHA mensagem, ESCRITO — estilo iPhone
+/// (decisão do dono em 29/12/2026: nada de tiques do
+/// WhatsApp). Enviada não mostra nada; entregue mostra
+/// "Entregue"; lida mostra "Lida" — em letrinha cinza
+/// embaixo do balão.
+class StatusMensagem extends StatelessWidget {
   final String status;
 
-  const ChecagemMensagem({super.key, required this.status});
+  const StatusMensagem({super.key, required this.status});
 
   @override
   Widget build(BuildContext context) {
     switch (status) {
       case 'lida':
-        return const Icon(Icons.done_all, size: 15, color: Color(0xFF34B7F1));
+        return Text('Lida',
+            style: TextStyle(fontSize: 11, color: Colors.grey.shade600));
       case 'entregue':
-        return Icon(Icons.done_all, size: 15, color: Colors.grey.shade600);
+        return Text('Entregue',
+            style: TextStyle(fontSize: 11, color: Colors.grey.shade600));
       default:
-        return Icon(Icons.done, size: 15, color: Colors.grey.shade600);
+        return const SizedBox.shrink();
     }
   }
 }
