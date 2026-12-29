@@ -1,9 +1,9 @@
 // ============================================================
 // TELA: LISTA DE CONVERSAS (a tela inicial do app)
 // ------------------------------------------------------------
-// Mostra todas as conversas, igual à tela inicial do
-// WhatsApp: bolinha com as iniciais, nome do contato,
-// última mensagem, horário e o contador de não lidas.
+// Mostra todas as conversas: bolinha com as iniciais,
+// nome do contato, última mensagem, horário e o
+// contador de não lidas.
 // Ao tocar numa conversa, abre a tela do chat.
 // ============================================================
 
@@ -31,6 +31,25 @@ class _ListaConversasState extends State<ListaConversas> {
       _buscando = !_buscando;
       _busca = '';
     });
+  }
+
+  /// Deixa o texto "comparável": tudo minúsculo e SEM
+  /// acentos — assim buscar "mae" encontra "Mãe" e
+  /// "joao" encontra "João".
+  String _comparavel(String texto) {
+    const acentos = {
+      'á': 'a', 'à': 'a', 'â': 'a', 'ã': 'a', 'ä': 'a',
+      'é': 'e', 'è': 'e', 'ê': 'e', 'ë': 'e',
+      'í': 'i', 'ì': 'i', 'î': 'i', 'ï': 'i',
+      'ó': 'o', 'ò': 'o', 'ô': 'o', 'õ': 'o', 'ö': 'o',
+      'ú': 'u', 'ù': 'u', 'û': 'u', 'ü': 'u',
+      'ç': 'c', 'ñ': 'n',
+    };
+    var saida = texto.toLowerCase();
+    acentos.forEach((com, sem) {
+      saida = saida.replaceAll(com, sem);
+    });
+    return saida;
   }
 
   @override
@@ -62,9 +81,9 @@ class _ListaConversasState extends State<ListaConversas> {
       body: ListenableBuilder(
         listenable: repositorio,
         builder: (context, _) {
-          final termo = _busca.trim().toLowerCase();
+          final termo = _comparavel(_busca.trim());
           final lista = repositorio.conversas
-              .where((c) => c.nomeContato.toLowerCase().contains(termo))
+              .where((c) => _comparavel(c.nomeContato).contains(termo))
               .toList();
           if (lista.isEmpty) {
             return const Center(child: Text('Nenhum contato encontrado'));
@@ -92,9 +111,11 @@ class _ListaConversasState extends State<ListaConversas> {
           ),
         ),
       ),
-      // Nome do contato.
+      // Nome do contato (uma linha só, com "..." se for longo).
       title: Text(
         conversa.nomeContato,
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
         style: const TextStyle(fontWeight: FontWeight.w600),
       ),
       // Última mensagem (uma linha só, com "..." se for longa).
@@ -104,7 +125,7 @@ class _ListaConversasState extends State<ListaConversas> {
         overflow: TextOverflow.ellipsis,
       ),
       // Do lado direito: o horário e, se tiver,
-      // a bolinha verde com o número de não lidas.
+      // a bolinha coral com o número de não lidas.
       trailing: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         crossAxisAlignment: CrossAxisAlignment.end,
